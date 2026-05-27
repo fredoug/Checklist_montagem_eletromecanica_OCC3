@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Montagem eletromecânica — Caçador-Adami OCC3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+:root{
+  --bg:#0e1418;
+  --bg-2:#141b21;
+  --bg-3:#1a2329;
+  --panel:#11181e;
+  --panel-2:#162028;
+  --border:#22303a;
+  --border-2:#2c3e4a;
+  --text:#e6eef5;
+  --text-dim:#9aacbb;
+  --text-mute:#6b8090;
+  --accent:#ff7a00;
+  --accent-2:#ffa54c;
+  --success:#22c55e;
+  --success-2:#16a34a;
+  --warning:#f59e0b;
+  --danger:#ef4444;
+  --info:#3b82f6;
+  --teal:#14b8a6;
+  --purple:#a855f7;
+  --grid:#1d2830;
+  --radius:6px;
+  --shadow:0 4px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(circle at 10% 0%, rgba(255,122,0,.06) 0%, transparent 50%),
+  radial-gradient(circle at 90% 100%, rgba(20,184,166,.05) 0%, transparent 50%),
+  var(--bg);
+  background-attachment:fixed;
+}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+/* HEADER */
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(14,20,24,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;max-width:1800px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-logo{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,var(--accent) 0%,#cc4400 100%);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:18px;box-shadow:0 4px 16px rgba(255,122,0,.4);position:relative;overflow:hidden}
+.brand-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%)}
+.brand-text h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.3px}
+.brand-text p{margin:2px 0 0;font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:1.5px;font-family:'IBM Plex Mono',monospace}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:var(--radius);font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s ease;text-transform:uppercase;letter-spacing:.5px}
+.btn:hover{background:var(--panel-2);border-color:var(--border-2);transform:translateY(-1px)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#ff8c1f;border-color:#ff8c1f}
+.btn-success{background:var(--success-2);border-color:var(--success-2);color:#fff}
+.btn-success:hover{background:var(--success);border-color:var(--success)}
+.btn-danger-ghost{color:var(--danger);border-color:rgba(239,68,68,.3)}
+.btn-danger-ghost:hover{background:rgba(239,68,68,.1);border-color:var(--danger)}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+
+/* TABS */
+.tabs-nav{
+  position:sticky;top:71px;z-index:90;
+  background:rgba(14,20,24,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+}
+.tabs-inner{max-width:1800px;margin:0 auto;display:flex;gap:4px}
+.tab-btn{
+  background:transparent;
+  border:0;
+  color:var(--text-mute);
+  padding:14px 22px;
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  cursor:pointer;
+  position:relative;
+  transition:color .15s;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent-2);border-bottom-color:var(--accent)}
+.tab-btn svg{width:15px;height:15px}
+.tab-btn .badge{
+  background:var(--bg-3);
+  color:var(--text-dim);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  font-weight:600;
+  padding:2px 7px;
+  border-radius:10px;
+  letter-spacing:0;
+  border:1px solid var(--border);
+}
+.tab-btn.active .badge{background:rgba(255,122,0,.15);color:var(--accent-2);border-color:rgba(255,122,0,.3)}
+.tab-panel{display:none;animation:fadeIn .3s ease}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* MAIN */
+main{max-width:1800px;margin:0 auto;padding:24px 28px 48px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:32px 0 16px;gap:16px}
+.section-title:first-child{margin-top:0}
+.section-title h2{margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim)}
+.section-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border) 0%,transparent 100%)}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden;transition:all .2s}
+.kpi:hover{border-color:var(--border-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.kpi.success::before{background:var(--success)}
+.kpi.warning::before{background:var(--warning)}
+.kpi.danger::before{background:var(--danger)}
+.kpi.info::before{background:var(--info)}
+.kpi.teal::before{background:var(--teal)}
+.kpi-label{font-size:10.5px;font-weight:600;color:var(--text-mute);text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:8px}
+.kpi-label .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.kpi.success .kpi-label .dot{background:var(--success)}
+.kpi.warning .kpi-label .dot{background:var(--warning)}
+.kpi.danger .kpi-label .dot{background:var(--danger)}
+.kpi.info .kpi-label .dot{background:var(--info)}
+.kpi.teal .kpi-label .dot{background:var(--teal)}
+.kpi-value{font-family:'IBM Plex Mono',monospace;font-size:32px;font-weight:600;line-height:1.1;margin-top:10px;letter-spacing:-1px}
+.kpi-sub{font-size:11px;color:var(--text-mute);margin-top:4px;font-family:'IBM Plex Mono',monospace}
+.kpi-progress{margin-top:10px;height:4px;background:var(--bg-3);border-radius:2px;overflow:hidden}
+.kpi-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent) 0%,var(--accent-2) 100%);border-radius:2px;transition:width .8s ease}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+@media (max-width:1100px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.chart-card h3{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.3px}
+.chart-card .subtitle{font-size:11px;color:var(--text-mute);margin-bottom:18px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:1px}
+.chart-wrap{position:relative;height:300px}
+.chart-wrap.tall{height:380px}
+.chart-wrap.short{height:240px}
+
+/* STAGE TABLE */
+.stages-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.stages-table th,.stages-table td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.stages-table th{background:var(--panel-2);color:var(--text-mute);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px}
+.stages-table tr:last-child td{border-bottom:0}
+.stages-table tr:hover td{background:var(--panel-2)}
+.stages-table td.num{font-family:'IBM Plex Mono',monospace;text-align:right;font-feature-settings:"tnum"}
+.stages-table td.tag{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--accent-2)}
+.progress-bar-cell{display:flex;align-items:center;gap:10px;min-width:160px}
+.progress-bar{flex:1;height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden;min-width:80px}
+.progress-bar-fill{height:100%;background:var(--success);border-radius:3px;transition:width .6s ease}
+.progress-bar-fill.low{background:var(--danger)}
+.progress-bar-fill.mid{background:var(--warning)}
+.progress-pct{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;min-width:42px;text-align:right}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:11px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-family:'IBM Plex Mono',monospace}
+.status-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-na{background:rgba(154,172,187,.12);color:var(--text-mute)}
+.status-pend{background:rgba(239,68,68,.12);color:#fca5a5}
+.status-and{background:rgba(245,158,11,.15);color:#fcd34d}
+.status-ok{background:rgba(34,197,94,.15);color:#86efac}
+
+/* FILTER BAR */
+.filter-bar{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.filter-bar select,.filter-bar input{background:var(--bg-3);border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:5px;font-size:12.5px;font-family:inherit;outline:none;min-width:140px;transition:border-color .15s}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar input{flex:1;min-width:200px}
+.filter-bar label{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-right:4px}
+.filter-bar .count-info{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);padding:6px 12px;background:var(--bg-3);border-radius:5px;border:1px solid var(--border)}
+.filter-bar .count-info strong{color:var(--accent-2);font-weight:600}
+
+/* DATA TABLE */
+.table-wrap{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-scroll{overflow-x:auto;max-height:600px;overflow-y:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;min-width:1400px}
+.data-table th{position:sticky;top:0;background:var(--panel-2);padding:10px 11px;text-align:left;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-mute);border-bottom:2px solid var(--border);white-space:nowrap;z-index:5}
+.data-table td{padding:8px 11px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+.data-table tr:hover td{background:rgba(255,122,0,.04)}
+.data-table .etapa-badge{display:inline-block;padding:2px 7px;border-radius:3px;background:var(--bg-3);font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;color:var(--accent-2);border:1px solid var(--border)}
+.data-table .tag-cell{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--accent-2)}
+.data-table .linha-cell{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim)}
+.data-table select{background:var(--bg-3);border:1px solid var(--border);color:var(--text);padding:4px 7px;border-radius:4px;font-size:11px;font-family:inherit;cursor:pointer;outline:none;transition:all .15s;min-width:100px}
+.data-table select:hover{border-color:var(--border-2)}
+.data-table select.s-pend{color:#fca5a5;border-color:rgba(239,68,68,.3)}
+.data-table select.s-and{color:#fcd34d;border-color:rgba(245,158,11,.3)}
+.data-table select.s-ok{color:#86efac;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.05)}
+.data-table select.s-na{color:var(--text-mute);opacity:.5}
+.data-table input.obs{background:var(--bg-3);border:1px solid var(--border);color:var(--text);padding:4px 7px;border-radius:4px;font-size:11px;font-family:inherit;outline:none;width:160px;transition:border-color .15s}
+.data-table input.obs:focus{border-color:var(--accent);width:220px}
+.row-liberado td{background:rgba(34,197,94,.07) !important}
+.row-impeditivo td{background:rgba(239,68,68,.07) !important}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:6px;padding:12px 16px;background:var(--panel-2);border-top:1px solid var(--border)}
+.pagination button{background:var(--bg-3);border:1px solid var(--border);color:var(--text);padding:5px 11px;border-radius:4px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11.5px;transition:all .15s}
+.pagination button:hover:not(:disabled){border-color:var(--accent);color:var(--accent-2)}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.pagination button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pagination .page-info{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--success);color:var(--success);padding:12px 18px;border-radius:6px;font-size:13px;font-weight:500;z-index:1000;box-shadow:var(--shadow);transform:translateY(100px);opacity:0;transition:all .3s ease;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:18px;height:18px}
+
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+.loading-overlay.hide{opacity:0;pointer-events:none}
+.loader{width:60px;height:60px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg-2)}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#3a4f5e}
+
+/* PRINT */
+@media print{
+  body{background:#fff;color:#000}
+  header.topbar{position:static;background:#fff;color:#000;border-bottom:2px solid #000}
+  .tabs-nav{display:none}
+  .brand-text h1, .brand-text p{color:#000}
+  .actions, .filter-bar, .pagination, .toast, .data-table select, .data-table input{display:none}
+  .tab-panel{display:none !important}
+  .tab-panel.active{display:block !important}
+  .kpi, .chart-card, .stages-table, .table-wrap{background:#fff;border:1px solid #ccc;color:#000;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .kpi-label, .chart-card .subtitle, .section-title h2{color:#444}
+  .kpi-value{color:#000}
+  .stages-table th, .data-table th{background:#f0f0f0;color:#000}
+  .stages-table td, .data-table td{color:#000;border-color:#ddd}
+  .table-scroll{max-height:none;overflow:visible}
+  .data-table{min-width:auto}
+  main{padding:0;max-width:none}
+  .charts-grid{display:block}
+  .chart-card{margin-bottom:16px}
+  @page{size:landscape;margin:1cm}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loader"><div class="loader"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">CA</div>
+      <div class="brand-text">
+        <h1>Montagem eletromecânica — Caçador-Adami OCC3</h1>
+        <p>Projeto 1010968 · Dashboard Operacional</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnReset" title="Restaurar ao estado original">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.74 9.74 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+      <button class="btn" id="btnPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir
+      </button>
+      <button class="btn btn-success" id="btnExport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar Excel
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-nav" id="tabsNav">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Dashboard Geral
+    </button>
+    <button class="tab-btn" data-tab="checklist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Check-list Interativo
+      <span class="badge" id="badgeChecklist">0</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ABA 1: DASHBOARD GERAL -->
+  <section class="tab-panel active" id="panel-dashboard">
+
+  <!-- KPIs -->
+  <div class="section-title"><h2>Visão Geral</h2><div class="line"></div></div>
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- GRÁFICOS -->
+  <div class="section-title"><h2>Análise Visual</h2><div class="line"></div></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Progresso por Etapa</h3>
+      <div class="subtitle">% liberado para comissionamento</div>
+      <div class="chart-wrap tall"><canvas id="chartEtapas"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Distribuição de Status</h3>
+      <div class="subtitle">Composição geral dos itens</div>
+      <div class="chart-wrap tall"><canvas id="chartDonut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-grid" style="margin-top:16px">
+    <div class="chart-card">
+      <h3>Progresso por Tipo de Item</h3>
+      <div class="subtitle">Total por categoria</div>
+      <div class="chart-wrap"><canvas id="chartTipos"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Progresso por Disciplina</h3>
+      <div class="subtitle">Montagem mecânica · elétrica · instrumentação</div>
+      <div class="chart-wrap"><canvas id="chartDisc"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABELA DE ETAPAS -->
+  <div class="section-title"><h2>Progresso Detalhado por Etapa</h2><div class="line"></div></div>
+  <table class="stages-table" id="stagesTable">
+    <thead>
+      <tr>
+        <th>Etapa</th>
+        <th>Descrição</th>
+        <th class="num">Total</th>
+        <th class="num">Liberados</th>
+        <th class="num">Pendentes</th>
+        <th class="num">Impeditivos</th>
+        <th style="min-width:200px">Progresso</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  </section>
+  <!-- FIM ABA 1 -->
+
+  <!-- ABA 2: CHECK-LIST INTERATIVO -->
+  <section class="tab-panel" id="panel-checklist">
+
+  <!-- CHECK-LIST -->
+  <div class="section-title"><h2>Check-list Interativo</h2><div class="line"></div></div>
+  <div class="filter-bar">
+    <label>Etapa:</label>
+    <select id="fEtapa"><option value="">Todas</option></select>
+    <label>Tipo:</label>
+    <select id="fTipo"><option value="">Todos</option></select>
+    <label>Status:</label>
+    <select id="fStatus">
+      <option value="">Todos</option>
+      <option value="liberado">Liberados</option>
+      <option value="pendente">Não Liberados</option>
+      <option value="andamento">Em Andamento</option>
+      <option value="impeditivo">Com Impeditivo</option>
+    </select>
+    <input id="fSearch" placeholder="🔍 Buscar por TAG, linha ou descrição...">
+    <div class="count-info">Exibindo <strong id="countShow">0</strong> de <strong id="countTotal">0</strong> itens</div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table class="data-table" id="dataTable">
+        <thead>
+          <tr>
+            <th>Etapa</th>
+            <th>Linha de Tubulação</th>
+            <th>Tipo</th>
+            <th>TAG</th>
+            <th>Descrição</th>
+            <th>Mecânica</th>
+            <th>Elétrica</th>
+            <th>Instrum./Auto.</th>
+            <th>Teste DCS</th>
+            <th>Teste Giro</th>
+            <th>Lubrificação</th>
+            <th>Liberado</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody id="dataTbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  </section>
+  <!-- FIM ABA 2 -->
+
+</main>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Salvo</span>
+</div>
+
+<script>
+// ============ DADOS EMBARCADOS ============
+const RAW_DATA = {"projeto":"Caçador-Adami OCC3 (1010968)","etapas":{"ETAPA 01":"Água fresca para Tanque de Água Super Clara","ETAPA 02":"Água de selagem e refrigeração","ETAPA 03":"Rede de água MP1 para Tq processo","ETAPA 04":"Circuito de águas","ETAPA 05":"Equipamentos Meri","ETAPA 06":"Pulper + Detrash","ETAPA 07":"Protector System","ETAPA 08":"Depuração Grossa","ETAPA 09":"Cleaners 4, 3, 2 e Reverso","ETAPA 10":"Cleaners 1st, Fracionador FL, Dep Fina e Engr FL e Tq Transferência","ETAPA 11":"Cleaners 1st, Fracionador FC e Engr FC","ETAPA 12":"Torre FL - Tq MP01","ETAPA 13":"Torre FC - Tq MP01"},"itens":[[1,"AFF-165-5S-304L150","INSTRUMENTOS","036-LT-006","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[1,"AFF-165-5S-304L150","INSTRUMENTOS","036-LV-006b","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[1,"AFF-165-5S-304L150","VALVULA MANUAL","036-VGC-276","VALVULA MANUAL",1,4,4,4,4,4,""],[1,"AFF-165-5S-304L150","VALVULA MANUAL","036-VBB-269","VALVULA MANUAL",1,4,4,4,4,4,""],[1,"DTA-118-52-304L-150","VALVULA MANUAL","036-VGC-280","VALVULA MANUAL",1,4,4,4,4,4,""],[1,"DTA-296-5S-304L-80","VALVULA MANUAL","036-VGC--362","VALVULA MANUAL",1,4,4,4,4,4,""],[1,"AFF-165-5S-304L150","TANQUES / TORRES","036-TQA-006","Tanque de Agua Super Clara 30m³",1,4,4,4,4,4,""],[1,"AFF-165-5S-304L150","LINHA DE TUBULAÇÃO","AFF-165-5S-304L150","TUBULAÇÃO",1,4,4,4,4,4,""],[1,"DTA-118-52-304L-150","LINHA DE TUBULAÇÃO","DTA-118-52-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[1,"DTA-296-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-296-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-350-5S-304L-50","INSTRUMENTOS","036-PI-026","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-350-5S-304L-50","INSTRUMENTOS","036-PT-026","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-367-10S-304L-20","INSTRUMENTOS","035-FS-023","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-368-10S-304L-20","INSTRUMENTOS","035-FS-024","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-369-10S-304L-20","INSTRUMENTOS","035-FS-043","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-370-10S-304L-20","INSTRUMENTOS","035-FS-044","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-371-10S-304L-20","INSTRUMENTOS","036-FS-077","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-372-10S-304L-20","INSTRUMENTOS","036-FS-078","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-373-10S-304L-20","INSTRUMENTOS","036-FS-045","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-374-10S-304L-20","INSTRUMENTOS","036-FS-046","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-375-10S-304L-20","INSTRUMENTOS","036-FS-047","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-376-10S-304L-20","INSTRUMENTOS","036-FS-048","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-377-10S-304L-20","INSTRUMENTOS","036-FS-049","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-378-10S-304L-20","INSTRUMENTOS","036-FS-050","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-351-10S-304L-20","INSTRUMENTOS","035-FS-020","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-352-10S-304L-20","INSTRUMENTOS","036-FS-040","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-379-10S-304L-20","INSTRUMENTOS","036-FS-051","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-380-10S-304L-20","INSTRUMENTOS","036-FS-052","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-381-10S-304L-20","INSTRUMENTOS","036-FS-053","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-382-10S-304L-20","INSTRUMENTOS","036-FS-054","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-451-10S-304-20","INSTRUMENTOS","036-FS-055","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-453-10S-302L-20","INSTRUMENTOS","036-FS-079","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-455-10S-304L-20","INSTRUMENTOS","036-FS-080","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-391-10S-304L-20","INSTRUMENTOS","036-FS-063","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-393-10S-304L-20","INSTRUMENTOS","036-FS-065","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-394-10S-304L-20","INSTRUMENTOS","036-FS-066","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-397-10S-304L-20","INSTRUMENTOS","035-FS-025","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-353-10S-304L-20","INSTRUMENTOS","036-FS-041","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-354-10S-304L-20","INSTRUMENTOS","036-FS-042","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-395-10S-304L-20","INSTRUMENTOS","036-FS-067","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-396-10S-304L-20","INSTRUMENTOS","036-FS-068","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-384-10S-304L-20","INSTRUMENTOS","036-FS-056","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-385-10S-304L-20","INSTRUMENTOS","036-FS-057","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-386-10S-304L-20","INSTRUMENTOS","036-FS-058","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-387-10S-304L-20","INSTRUMENTOS","036-FS-059","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-388-10S-304L-20","INSTRUMENTOS","036-FS-060","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-389-10S-304L-20","INSTRUMENTOS","036-FS-061","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-390-10S-304L-20","INSTRUMENTOS","036-FS-062","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-392-10S-304L-20","INSTRUMENTOS","036-FS-064","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-452-10S-304L-20","INSTRUMENTOS","036-FS-076","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"ASE-399-102-304L-20","INSTRUMENTOS","036-FS-075","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-357-10S-304L-20","INSTRUMENTOS","035-FS-021","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-358-10S-304L-20","INSTRUMENTOS","035-FS-022","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-360-10S-304L-20","INSTRUMENTOS","036-FS-069","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-362-10S-304L-20","INSTRUMENTOS","036-FS-070","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-363-10S-304L-20","INSTRUMENTOS","036-FS-071","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-364-10S-304L-20","INSTRUMENTOS","036-FS-072","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-365-10S-304L-20","INSTRUMENTOS","036-FS-073","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-366-10S-304L-20","INSTRUMENTOS","036-FS-074","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-196-40-ASTM-A53-100","INSTRUMENTOS","192-FT-021","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[2,"AFF-355-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-085","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-356-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-086","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-359-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-089","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-357-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-087","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-358-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-088","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-361-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV-091","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-360-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV-090","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-362-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV092","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-363-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV093","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-364-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV094","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-365-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV095","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-366-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","036-HV096","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"AFF-196-40-ASTM-A53-100","VÁLVULA CONTROLE / ON-OFF","193-VAP-028","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[2,"ASC-171-5S-304L-50","VALVULA MANUAL","036-VEF-365","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-284-10S-304L-15","VALVULA MANUAL","035-VEF-302","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-258-10S-304L-25","VALVULA MANUAL","035-VEF-014","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ARF-259-10S-304L-25","VALVULA MANUAL","035-VEF-015","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ARF-285-10S-304L-15","VALVULA MANUAL","035-VEF-303","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-367-10S-304L-20","VALVULA MANUAL","035-VEF-371","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-367-10S-304L-20","VALVULA MANUAL","035-VRM-372","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-368-10S-304L-20","VALVULA MANUAL","035-VEF-373","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-368-10S-304L-20","VALVULA MANUAL","035-VRM-374","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-369-10S-304L-20","VALVULA MANUAL","036-VEF-375","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-369-10S-304L-20","VALVULA MANUAL","036-VRM-376","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-370-10S-304L-20","VALVULA MANUAL","036-VEF-377","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-370-10S-304L-20","VALVULA MANUAL","036-VRM-378","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-371-10S-304L-20","VALVULA MANUAL","036-VEF-379","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-371-10S-304L-20","VALVULA MANUAL","036-VRM-380","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-372-10S-304L-20","VALVULA MANUAL","036-VEF-381","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-372-10S-304L-20","VALVULA MANUAL","036-VRM-382","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-373-10S-304L-20","VALVULA MANUAL","036-VEF-383","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-373-10S-304L-20","VALVULA MANUAL","036-VRM-384","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-374-10S-304L-20","VALVULA MANUAL","036-VEF-385","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-374-10S-304L-20","VALVULA MANUAL","036-VRM-386","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-375-10S-304L-20","VALVULA MANUAL","036-VEF-387","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-375-10S-304L-20","VALVULA MANUAL","036-VRM-388","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-376-10S-304L-20","VALVULA MANUAL","036-VEF-389","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-376-10S-304L-20","VALVULA MANUAL","036-VRM-390","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-377-10S-304L-20","VALVULA MANUAL","036-VEF-391","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-377-10S-304L-20","VALVULA MANUAL","036-VRM-392","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-378-10S-304L-20","VALVULA MANUAL","036-VEF-393","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-378-10S-304L-20","VALVULA MANUAL","036-VRM-394","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-351-10S-304L-20","VALVULA MANUAL","035-VEF-423","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-351-10S-304L-20","VALVULA MANUAL","035-VRM-576","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-352-10S-304L-20","VALVULA MANUAL","036-VEF-424","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-352-10S-304L-20","VALVULA MANUAL","036-VRM-577","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-379-10S-304L-20","VALVULA MANUAL","036-VEF-395","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-379-10S-304L-20","VALVULA MANUAL","036-VRM-396","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-380-10S-304L-20","VALVULA MANUAL","036-VEF-397","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-380-10S-304L-20","VALVULA MANUAL","036-VRM-398","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-381-10S-304L-20","VALVULA MANUAL","036-VEF-399","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-381-10S-304L-20","VALVULA MANUAL","036-VRM-400","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-382-10S-304L-20","VALVULA MANUAL","036-VEF-401","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-382-10S-304L-20","VALVULA MANUAL","036-VRM-402","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-451-10S-304-20","VALVULA MANUAL","036-VRM-404","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-453-10S-302L-20","VALVULA MANUAL","036-VEF-570","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-453-10S-302L-20","VALVULA MANUAL","036-VRM-571","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-455-10S-304L-20","VALVULA MANUAL","036-VRM-573","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-391-10S-304L-20","VALVULA MANUAL","036-VEF-412","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-391-10S-304L-20","VALVULA MANUAL","036-VRM-413","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-393-10S-304L-20","VALVULA MANUAL","036-VEF-415","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-393-10S-304L-20","VALVULA MANUAL","036-VRM-416","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-394-10S-304L-20","VALVULA MANUAL","036-VEF-417","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-394-10S-304L-20","VALVULA MANUAL","036-VRM-418","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-397-10S-304L-20","VALVULA MANUAL","036-VEF-423","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-353-10S-304L-20","VALVULA MANUAL","036-VEF-425","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-353-10S-304L-20","VALVULA MANUAL","036-VRM-578","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-354-10S-304L-20","VALVULA MANUAL","036-VRM-421","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-395-10S-304L-20","VALVULA MANUAL","036-VEF-419","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-395-10S-304L-20","VALVULA MANUAL","036-VRM-420","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-396-10S-304L-20","VALVULA MANUAL","036-VRM-422","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-384-10S-304L-20","VALVULA MANUAL","036-VEF-405","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-385-10S-304L-20","VALVULA MANUAL","036-VEF-406","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-386-10S-304L-20","VALVULA MANUAL","036-VEF-407","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-457-10S-304L-20","VALVULA MANUAL","036-VEF-403","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-450-10S-304L-20","VALVULA MANUAL","036-VEF-445","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-454-10S-304-20","VALVULA MANUAL","036-VEF-572","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-387-10S-304L-20","VALVULA MANUAL","036-VEF-408","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-388-10S-304L-20","VALVULA MANUAL","036-VEF-409","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-389-10S-304L-20","VALVULA MANUAL","036-VEF-410","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-390-10S-304L-20","VALVULA MANUAL","036-VEF-411","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-392-10S-304L-20","VALVULA MANUAL","036-VEF-414","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-452-10S-304L-20","VALVULA MANUAL","036-VEF-444","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-399-102-304L-20","VALVULA MANUAL","036-VEF-438","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASE-399-102-304L-20","VALVULA MANUAL","036-VRM-426","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-459-10S-304L-20","VALVULA MANUAL","036-VEF-446","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-355-10S-304L-20","VALVULA MANUAL","035-VEF-427","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-355-10S-304L-20","VALVULA MANUAL","035-VRM-428","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-356-10S-304L-20","VALVULA MANUAL","035-VEF-429","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-356-10S-304L-20","VALVULA MANUAL","035-VRM-430","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-359-10S-304L-20","VALVULA MANUAL","035-VEF-435","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-357-10S-304L-20","VALVULA MANUAL","035-VEF-431","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-357-10S-304L-20","VALVULA MANUAL","035-VRM-432","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-461-10S-304L-20","VALVULA MANUAL","036-VEF-579","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-358-10S-304L-20","VALVULA MANUAL","035-VEF-433","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-358-10S-304L-20","VALVULA MANUAL","035-VRM-434","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-361-10S-304L-20","VALVULA MANUAL","036-VEF-437","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-462-10S-304L-20","VALVULA MANUAL","036-VEF-580","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-360-10S-304L-20","VALVULA MANUAL","036-VEF-436","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-362-10S-304L-20","VALVULA MANUAL","036-VEF-440","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-363-10S-304L-20","VALVULA MANUAL","036-VEF-441","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-364-10S-304L-20","VALVULA MANUAL","036-VEF-442","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-365-10S-304L-20","VALVULA MANUAL","036-VEF-443","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"AFF-366-10S-304L-20","VALVULA MANUAL","036-VEF-370","VALVULA MANUAL",1,4,4,4,4,4,""],[2,"ASC-171-5S-304L-50","BOMBAS","036-BCA-009","ÁGUA SUPER CLARA DE SELAGEM",1,1,1,1,1,1,""],[2,"ASC-171-5S-304L-50","LINHA DE TUBULAÇÃO","ASC-171-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-350-5S-304L-50","LINHA DE TUBULAÇÃO","ASE-350-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-398-5S-304L-50","LINHA DE TUBULAÇÃO","AFF-398-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-325-10S-304L40","LINHA DE TUBULAÇÃO","AFF-325-10S-304L40","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-284-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-284-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-258-10S-304L-25","LINHA DE TUBULAÇÃO","AFF-258-10S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ARF-259-10S-304L-25","LINHA DE TUBULAÇÃO","ARF-259-10S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ARF-285-10S-304L-15","LINHA DE TUBULAÇÃO","ARF-285-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ARF-326-10S-304L-40","LINHA DE TUBULAÇÃO","ARF-326-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-367-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-367-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-368-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-368-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-369-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-369-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-370-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-370-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-371-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-371-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-372-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-372-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-373-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-373-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-374-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-374-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-375-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-375-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-376-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-376-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-377-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-377-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-378-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-378-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-351-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-351-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-352-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-352-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-379-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-379-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-380-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-380-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-381-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-381-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-382-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-382-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-383-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-383-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-451-10S-304-20","LINHA DE TUBULAÇÃO","AFF-451-10S-304-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-453-10S-302L-20","LINHA DE TUBULAÇÃO","ASE-453-10S-302L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-455-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-455-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-391-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-391-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-393-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-393-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-394-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-394-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-397-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-397-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-353-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-353-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-354-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-354-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-395-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-395-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-396-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-396-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-384-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-384-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-385-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-385-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-386-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-386-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-457-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-457-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-458-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-458-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-450-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-450-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-454-10S-304-20","LINHA DE TUBULAÇÃO","AFF-454-10S-304-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-387-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-387-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-456-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-456-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-388-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-388-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-389-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-389-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-390-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-390-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-392-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-392-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-452-10S-304L-20","LINHA DE TUBULAÇÃO","ASE-452-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"ASE-399-102-304L-20","LINHA DE TUBULAÇÃO","ASE-399-102-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-459-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-459-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-460-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-460-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-355-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-355-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-356-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-356-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-359-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-359-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-357-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-357-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-461-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-461-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-358-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-358-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-361-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-361-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-462-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-462-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-360-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-360-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-362-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-362-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-363-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-363-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-364-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-364-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-365-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-365-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-366-10S-304L-20","LINHA DE TUBULAÇÃO","AFF-366-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[2,"AFF-196-40-ASTM-A53-100","LINHA DE TUBULAÇÃO","AFF-196-40-ASTM-A53-100","TUBULAÇÃO",1,4,4,4,4,4,""],[3,"DTA-144-5S-304L-150","INSTRUMENTOS","036-LT-014","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[3,"ABM-160-5S-304L-250","INSTRUMENTOS","036-HCV-037","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[3,"DTA-144-5S-304L-150","VALVULA MANUAL","036-VGC-270","VALVULA MANUAL",1,4,4,4,4,4,""],[3,"DTA-144-5S-304L-150","VALVULA MANUAL","036-VGC-271","VALVULA MANUAL",1,4,4,4,4,4,""],[3,"DTA-144-5S-304L-150","TANQUES / TORRES","036-TPA-001","Torre de Água de Processo 1500m³",1,4,4,4,4,4,""],[3,"DTA-144-5S-304L-150","AGITADORES","036-AGM-003","Agitador - Torre de Água de Processo 1500m³",1,1,1,1,1,1,""],[3,"DTA-144-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-144-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[3,"ABM-160-5S-304L-250","LINHA DE TUBULAÇÃO","ABM-160-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-149-5S-304L-450","INSTRUMENTOS","036-LT-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ARB-157-5S-304L-150","INSTRUMENTOS","036-LT-008","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"DTA-128-5S-304L-150","INSTRUMENTOS","036-LT-007","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-149-5S-304L-450","INSTRUMENTOS","036-PT-018","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-150-5S-304L-250","INSTRUMENTOS","036-LV-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-153-5S-304L-200","INSTRUMENTOS","036-LV-007","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-155-5S-304-200","INSTRUMENTOS","036-LV-008","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-147-5S-304L-250","INSTRUMENTOS","035-LV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-071-5S-304L-250","INSTRUMENTOS","035-LV-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-156-5S-304L-150","INSTRUMENTOS","036-PT-022","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-213-5S-304L-50","INSTRUMENTOS","036-FT-007","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-213-5S-304L-50","INSTRUMENTOS","036-FV-007","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-223-5S-304L-100","INSTRUMENTOS","035-FT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-223-5S-304L-100","INSTRUMENTOS","035-FV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-185-5S-304L-200","INSTRUMENTOS","036-PT-023","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-227-5S-304L-100","INSTRUMENTOS","036-PI-29","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-228-5S-304L-80","INSTRUMENTOS","036-FT-030","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-228-5S-304L-80","INSTRUMENTOS","036-FV-030","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-230-5S-304L-100","INSTRUMENTOS","036-PI-30","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-231-5S-304L-80","INSTRUMENTOS","036-FT-032","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-231-5S-304L-80","INSTRUMENTOS","036-FV-032","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-203-5S-304L-50","INSTRUMENTOS","036-FT-016","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-203-5S-304L-50","INSTRUMENTOS","036-FV-016","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-193-5S-304L-50","INSTRUMENTOS","036-FT-014","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-193-5S-304L-50","INSTRUMENTOS","036-FV-014","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-194-5S-304L-100","INSTRUMENTOS","036-FT-012","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-194-5S-304L-100","INSTRUMENTOS","036-FV-012","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-195-5S-304L-150","INSTRUMENTOS","036-FT-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-195-5S-304L-150","INSTRUMENTOS","036-FV-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-212-5S-304L-50","INSTRUMENTOS","035-FT-014","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-212-5S-304L-50","INSTRUMENTOS","035-FV-014","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-211-10S-304L-25","INSTRUMENTOS","035-FT-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-211-10S-304L-25","INSTRUMENTOS","035-FV-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-208-102-304L-25","INSTRUMENTOS","035-FT-013","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-208-102-304L-25","INSTRUMENTOS","035-FV-013","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-196-5S-304L-100","INSTRUMENTOS","035-FT-011","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-196-5S-304L-100","INSTRUMENTOS","035-FV-011","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-197-5S-304L-100","INSTRUMENTOS","035-FT-012","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-197-5S-304L-100","INSTRUMENTOS","035-FV-012","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-199-5S-304L-50","INSTRUMENTOS","036-FT-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-199-5S-304L-50","INSTRUMENTOS","036-FV-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-199-5S-304L-50","INSTRUMENTOS","036-PT--02C","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-200-5S-304L-50","INSTRUMENTOS","036-FT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-200-5S-304L-50","INSTRUMENTOS","036-FV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-200-5S-304L-50","INSTRUMENTOS","036-PT-01C","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-173-5S-304L-200","INSTRUMENTOS","036-PT-024","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-245-5S-304L-100","INSTRUMENTOS","036-LV-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-245-5S-304L-100","INSTRUMENTOS","036-LT-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-251-5S-304L-100","INSTRUMENTOS","036-FT-037","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-251-5S-304L-100","INSTRUMENTOS","036-LV-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-251-5S-304L-100","INSTRUMENTOS","036-LT-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-126-5S-304L-50","INSTRUMENTOS","035-FT-008","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-124-5S-304L-80","INSTRUMENTOS","036-PT-027","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-124-5S-304L-80","INSTRUMENTOS","036-PI-027","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-268-5S-304L-50","INSTRUMENTOS","035-PT-026","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-268-5S-304L-50","INSTRUMENTOS","035-PI-026","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-270-10S-304L-20","INSTRUMENTOS","035-FT-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-271-10S-304L-20","INSTRUMENTOS","035-FT-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-272-10S-304L-20","INSTRUMENTOS","035-FT-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-273-10S-304L-20","INSTRUMENTOS","035-FT-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ARB-175-5S-304L-200","INSTRUMENTOS","036-PT--25","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ARB-175-5S-304L-200","INSTRUMENTOS","035-CV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ARB-178-5S-304L-150","INSTRUMENTOS","036-CV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-119-5S-304L-400","INSTRUMENTOS","036-PT-021","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-120-5S-304L-250","INSTRUMENTOS","036-LV-006A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-131-5S-304L-150","INSTRUMENTOS","036-PT-016","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-133-5S-304L-80","INSTRUMENTOS","036-PI-08","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-134-5S-304L-80","INSTRUMENTOS","036-PI-09","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-132-5S-304L-150","INSTRUMENTOS","036-PT-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-135-5S-304L-80","INSTRUMENTOS","036-PI-06","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ACL-136-5S-304L-80","INSTRUMENTOS","036-PI-07","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-145-5S-304L-250","INSTRUMENTOS","036-PT-017","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-092-5S-304L-150","INSTRUMENTOS","036-FT-031","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-092-5S-304L-150","INSTRUMENTOS","036-FV-031","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-148-5S-304L-150","INSTRUMENTOS","036-FT-029","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-148-5S-304L-150","INSTRUMENTOS","036-FV-029","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ABM-327-5S-304L-200","INSTRUMENTOS","036-FT-034","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ABM-327-5S-304L-200","INSTRUMENTOS","036-FV-034","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ABM-192-5S-304L-100","INSTRUMENTOS","036-CV-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ABM-191-5S-304L-200","INSTRUMENTOS","036-FT-033","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ABM-191-5S-304L-200","INSTRUMENTOS","036-FV-033","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ABM-189-5S-304L-100","INSTRUMENTOS","036-CV-006","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[4,"ASC-149-5S-304L-450","VÁLVULA CONTROLE / ON-OFF","036-HV-068","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-215-5S-304-25","VÁLVULA CONTROLE / ON-OFF","036-VAP-041","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-218-5S-304L-25","VÁLVULA CONTROLE / ON-OFF","036-VAP-036","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-221-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-HV-008","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-221-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-VAP-007","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-224-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-VAP-006","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-232-5S-304L-100","VÁLVULA CONTROLE / ON-OFF","035-VAP-005","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-227-5S-304L-100","VÁLVULA CONTROLE / ON-OFF","036-VAP-060","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-230-5S-304L-100","VÁLVULA CONTROLE / ON-OFF","036-HV-059","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-299-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-070","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-309-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-121","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-300-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-069","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-231-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-123","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-204-10S-304L-40","VÁLVULA CONTROLE / ON-OFF","036-HV-048","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-207-10S-304L-40","VÁLVULA CONTROLE / ON-OFF","035-VAP-026","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-233-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-051","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-234-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-052","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-235-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-050","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-236-5S-304L-65","VÁLVULA CONTROLE / ON-OFF","036-HV-053","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-237-10S-304L-40","VÁLVULA CONTROLE / ON-OFF","036-HV-054","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ARB-177-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-055","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-238-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-049","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-239-5S-304L-65","VÁLVULA CONTROLE / ON-OFF","036-HV-043","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-240-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-065","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-154-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-HV-002","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-257-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-003","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-124-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","036-HV-025","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-260-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036-HV-024","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-268-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","035-HV-023","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-269-5S-304L-40","VÁLVULA CONTROLE / ON-OFF","035-HV-081","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-270-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-014","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-271-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-013","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-272-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-022","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-273-10S-304L-20","VÁLVULA CONTROLE / ON-OFF","035-HV-018","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ASC-122-5S-304L-150","VÁLVULA CONTROLE / ON-OFF","035-HV-063","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ASC-123-5S-304L-65","VÁLVULA CONTROLE / ON-OFF","035-HV-064","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ACL-129-5S-304L-300","VÁLVULA CONTROLE / ON-OFF","036-HV-058","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ASC-145-5S-304L-250","VÁLVULA CONTROLE / ON-OFF","036-HV-067","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ARB-161-5S-304L-350","VÁLVULA CONTROLE / ON-OFF","036-HV-047","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ARB-067-5S-304L-700","VÁLVULA CONTROLE / ON-OFF","036-HV-071","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[4,"ARB-158-5S-304L-150","VALVULA MANUAL","036-VGC-284","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-157-5S-304L-150","VALVULA MANUAL","036-VGC-278","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-157-5S-304L-150","VALVULA MANUAL","036-VGC-274","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"DTA-298-5S-304L-80","VALVULA MANUAL","036-VGC-364","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"DTA-128-5S-304L-150","VALVULA MANUAL","036-VGC-279","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"DTA-128-5S-304L-150","VALVULA MANUAL","036-VGC-275","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"DTA-297-5S-304L-80","VALVULA MANUAL","036-VGC-363","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-156-5S-304L-150","VALVULA MANUAL","036-VGC-287","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-213-5S-304L-50","VALVULA MANUAL","036-VEF-116","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-213-5S-304L-50","VALVULA MANUAL","036-VRP-117","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-215-5S-304-25","VALVULA MANUAL","036-VEF-104","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-215-5S-304-25","VALVULA MANUAL","036-VEF-348","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-215-5S-304-25","VALVULA MANUAL","036-VRP-106","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-218-5S-304L-25","VALVULA MANUAL","036-VEF-101","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-218-5S-304L-25","VALVULA MANUAL","036-VEF-347","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-218-5S-304L-25","VALVULA MANUAL","036-VRP-103","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-221-5S-304L-80","VALVULA MANUAL","035-VCG-028","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-221-5S-304L-80","VALVULA MANUAL","035-VGC-024","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-221-5S-304L-80","VALVULA MANUAL","035-VRP-025","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-222-5S-304L-80","VALVULA MANUAL","035-VGC-026","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-222-5S-304L-80","VALVULA MANUAL","035-VRP-027","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-223-5S-304L-100","VALVULA MANUAL","035-VGC-017","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-224-5S-304L-80","VALVULA MANUAL","035-VGC-018","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-224-5S-304L-80","VALVULA MANUAL","035-VRP-019","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-232-5S-304L-100","VALVULA MANUAL","035-VGC-022","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-232-5S-304L-100","VALVULA MANUAL","035-VRP-023","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-225-5S-304L-80","VALVULA MANUAL","035-VGC-020","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-225-5S-304L-80","VALVULA MANUAL","035-VRP-21","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-125-5S-304L-250","VALVULA MANUAL","036-VGC-288","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-185-5S-304L-200","VALVULA MANUAL","036-VEF-360","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-227-5S-304L-100","VALVULA MANUAL","036-VEF-238","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-230-5S-304L-100","VALVULA MANUAL","036-VEF-223","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-203-5S-304L-50","VALVULA MANUAL","036-VEF-176","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-203-5S-304L-50","VALVULA MANUAL","036-VRP-177","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-203-5S-304L-50","VALVULA MANUAL","036-VEF-168","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-204-10S-304L-40","VALVULA MANUAL","036-VEF-273","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-204-10S-304L-40","VALVULA MANUAL","036-VRP-216","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-193-5S-304L-50","VALVULA MANUAL","036-VEF-163","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-193-5S-304L-50","VALVULA MANUAL","036-VRP-172","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-193-5S-304L-50","VALVULA MANUAL","036-VEF-166","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-194-5S-304L-100","VALVULA MANUAL","036-VGC-154","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-194-5S-304L-100","VALVULA MANUAL","036-VRP-171","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-194-5S-304L-100","VALVULA MANUAL","036-VEF-159","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-195-5S-304L-150","VALVULA MANUAL","036-VGC-136","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-195-5S-304L-150","VALVULA MANUAL","036-VRP-170","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-195-5S-304L-150","VALVULA MANUAL","036-VEF-328","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-195-5S-304L-150","VALVULA MANUAL","036-VEF-148","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-212-5S-304L-50","VALVULA MANUAL","035-VEF-071","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-212-5S-304L-50","VALVULA MANUAL","051-VRP-073","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-207-10S-304L-40","VALVULA MANUAL","035-VRP-072","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-176-5S-304L-150","VALVULA MANUAL","035-VGC-069","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-176-5S-304L-150","VALVULA MANUAL","035-VRP-070","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-196-5S-304L-100","VALVULA MANUAL","035-VEF-007","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-199-5S-304L-50","VALVULA MANUAL","036-VEF-097","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-199-5S-304L-50","VALVULA MANUAL","036-VRP-098","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-200-5S-304L-50","VALVULA MANUAL","036-VEF-089","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-200-5S-304L-50","VALVULA MANUAL","036-VRP-090","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-173-5S-304L-200","VALVULA MANUAL","036-VGC-289","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-233-5S-304L-50","VALVULA MANUAL","036-VEF-202","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-233-5S-304L-50","VALVULA MANUAL","036-VRP-203","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-234-5S-304L-50","VALVULA MANUAL","036-VEF-208","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-234-5S-304L-50","VALVULA MANUAL","036-VRP-209","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-235-5S-304L-50","VALVULA MANUAL","036-VEF-196","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-235-5S-304L-50","VALVULA MANUAL","036-VRP-197","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-236-5S-304L-65","VALVULA MANUAL","036-VEF-214","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-236-5S-304L-65","VALVULA MANUAL","036-VRP-215","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-177-5S-304L-50","VALVULA MANUAL","036-VEF-217","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-177-5S-304L-50","VALVULA MANUAL","036-VEF-218","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-177-5S-304L-50","VALVULA MANUAL","036-VRP-219","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-238-5S-304L-50","VALVULA MANUAL","036-VEF-188","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-238-5S-304L-50","VALVULA MANUAL","036-VRP-189","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-239-5S-304L-65","VALVULA MANUAL","036-VEF-113","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-239-5S-304L-65","VALVULA MANUAL","036-VRP-114","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-240-5S-304L-50","VALVULA MANUAL","036-VEF-071","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-240-5S-304L-50","VALVULA MANUAL","036-VRP-115","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-245-5S-304L-100","VALVULA MANUAL","036-VCG-121","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-248-5S-304L-300","VALVULA MANUAL","036-VGC-123","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"DTA-247-5S-304L-100","VALVULA MANUAL","036-VGC-122","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-251-5S-304L-100","VALVULA MANUAL","036-VGC-082","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"TRA-252-5S-304L-200","VALVULA MANUAL","036-VGC-084","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"DTA-253-5S-304L-100","VALVULA MANUAL","036-VGC-083","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-154-5S-304L-80","VALVULA MANUAL","035-VGC-057","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-127-10S-304L-40","VALVULA MANUAL","035-VEF-008","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-126-5S-304L-50","VALVULA MANUAL","035-VEF-009","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-126-5S-304L-50","VALVULA MANUAL","035-VRP-010","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-257-10S-304L-20","VALVULA MANUAL","035-VEF-012","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-257-10S-304L-20","VALVULA MANUAL","035-VRP-013","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-124-5S-304L-80","VALVULA MANUAL","036-VGC-315","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-260-5S-304L-50","VALVULA MANUAL","036-VEF-297","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-260-5S-304L-50","VALVULA MANUAL","036-VEF-299","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-261-10S-304L-40","VALVULA MANUAL","035-VEF-298","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-172-5S-304L-50","VALVULA MANUAL","035-VEF-304","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-268-5S-304L-50","VALVULA MANUAL","035-VEF-305","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-269-5S-304L-40","VALVULA MANUAL","035-VEF-307","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-269-5S-304L-40","VALVULA MANUAL","035-VEF-308","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-269-5S-304L-40","VALVULA MANUAL","035-VEF-309","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-270-10S-304L-20","VALVULA MANUAL","035-VEF-034","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-270-10S-304L-20","VALVULA MANUAL","035-VEF-035","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-270-10S-304L-20","VALVULA MANUAL","035-VRP-036","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-271-10S-304L-20","VALVULA MANUAL","035-VEF-030","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-271-10S-304L-20","VALVULA MANUAL","035-VEF-031","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-271-10S-304L-20","VALVULA MANUAL","035-VRP-032","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-272-10S-304L-20","VALVULA MANUAL","035-VEF-054","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-272-10S-304L-20","VALVULA MANUAL","035-VEF-055","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-272-10S-304L-20","VALVULA MANUAL","035-VRP-056","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-273-10S-304L-20","VALVULA MANUAL","035-VEF-044","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-273-10S-304L-20","VALVULA MANUAL","035-VEF-045","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-273-10S-304L-20","VALVULA MANUAL","035-VRP-046","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-174-5S-304L-200","VALVULA MANUAL","036-VCGC-284","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-174-5S-304L-200","VALVULA MANUAL","036-VEF-053","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-175-5S-304L-200","VALVULA MANUAL","035-VGC-016","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-175-5S-304L-200","VALVULA MANUAL","035-VRP-344","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-178-5S-304L-150","VALVULA MANUAL","036-VGC-110","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-178-5S-304L-150","VALVULA MANUAL","036-VRP-111","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-119-5S-304L-400","VALVULA MANUAL","036-VGC-291","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-119-5S-304L-400","VALVULA MANUAL","036-VEF-360","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-122-5S-304L-150","VALVULA MANUAL","035-VGC-063","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-122-5S-304L-150","VALVULA MANUAL","035-VEF-058","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-123-5S-304L-65","VALVULA MANUAL","035-VEF-059","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-170-5S-304L-80","VALVULA MANUAL","035-VEF-060","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-170-5S-304L-80","VALVULA MANUAL","035-VEF-061","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-170-5S-304L-80","VALVULA MANUAL","035-VEF-062","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-129-5S-304L-300","VALVULA MANUAL","036-VGC-290","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-133-5S-304L-80","VALVULA MANUAL","036-VGT-221","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-134-5S-304L-80","VALVULA MANUAL","036-VGT222","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-135-5S-304L-80","VALVULA MANUAL","036-VGT-236","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ACL-136-5S-304L-80","VALVULA MANUAL","036-VGT-237","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-092-5S-304L-150","VALVULA MANUAL","036-VRP-133","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-148-5S-304L-150","VALVULA MANUAL","036-VRP-265","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-166-5S-304L-200","VALVULA MANUAL","036-VGC-281","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-166-5S-304L-200","VALVULA MANUAL","036-VEF-359","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-161-5S-304L-350","VALVULA MANUAL","036-VGC-204","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-162-5S-304L-100","VALVULA MANUAL","036-VEF-354","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-075-5S-404L-200","VALVULA MANUAL","036-VEF-353","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-205-5S-304L-300","VALVULA MANUAL","036-VEF-352","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-067-5S-304L-700","VALVULA MANUAL","036-VEF-351","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-179-5S-304L-450","VALVULA MANUAL","036-VGC-285","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-179-5S-304L-450","VALVULA MANUAL","036-VEF-355","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-180-5S-304L-500","VALVULA MANUAL","036-VGC-286","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-098-5S-304L-200","VALVULA MANUAL","036-VEF-358","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-091-5S-304L-200","VALVULA MANUAL","036-VEF-357","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ARB-096-5S-304L-300","VALVULA MANUAL","036-VEF-356","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-327-5S-304L-200","VALVULA MANUAL","036-VGC-560","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-327-5S-304L-200","VALVULA MANUAL","036-VRP-257","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-192-5S-304L-100","VALVULA MANUAL","036-VGC-337","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-192-5S-304L-100","VALVULA MANUAL","036-VRP-267","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-191-5S-304L-200","VALVULA MANUAL","036-VRP-266","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-191-5S-304L-200","VALVULA MANUAL","036-VGC-109","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-189-5S-304L-100","VALVULA MANUAL","036-VGC-335","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-189-5S-304L-100","VALVULA MANUAL","036-VRP-258","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ABM-103-5S-304L-200","VALVULA MANUAL","036-VGC-336","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"AFF-190-10S-304L-15","VALVULA MANUAL","036-VEF131","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"AFF-190-10S-304L-15","VALVULA MANUAL","035-VRM-282","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"AFF-151-10S-304L-15","VALVULA MANUAL","036-VEF-268","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"AFF-151-10S-304L-15","VALVULA MANUAL","035-VRM-283","VALVULA MANUAL",1,4,4,4,4,4,""],[4,"ASC-149-5S-304L-450","TANQUES / TORRES","036-TQA-003","Tanque de Agua Turva 90m³ (cleaners)",1,4,4,4,4,4,""],[4,"ARB-157-5S-304L-150","TANQUES / TORRES","036-TQA-004","Tanque de Agua Turva 90m³ (depuração)",1,4,4,4,4,4,""],[4,"DTA-128-5S-304L-150","TANQUES / TORRES","036-TQA-005","Tanque de Agua Clara 90m³",1,4,4,4,4,4,""],[4,"ASC-149-5S-304L-450","BOMBAS","036-BCA-008","ENCHIMENTO DE TANQUES DE ÁGUA",1,1,1,1,1,1,""],[4,"ACL-156-5S-304L-150","BOMBAS","036-BCA-001","ELUTRIAÇÕES E CAIXAS DE REJEITOS",1,1,1,1,1,1,""],[4,"ACL-125-5S-304L-250","BOMBAS","036-BCA-002","CHUVEIROS E DIL. DOS ECOMIZER",1,1,1,1,1,1,""],[4,"ACL-173-5S-304L-200","BOMBAS","036-BCA-003","DILUIÇÃO NOS TANQUES",1,1,1,1,1,1,""],[4,"ACL-245-5S-304L-100","TANQUES / TORRES","036-TQA-001","Tanque Água Fibersorter 5m³",1,4,4,4,4,4,""],[4,"ACL-251-5S-304L-100","TANQUES / TORRES","036-TQA-002","Tanque do Combisorter 5m³",1,4,4,4,4,4,""],[4,"ARB-174-5S-304L-200","BOMBAS","036-BCA-004","DILUIÇÃO CONTROLE DE CONSISTÊNCIA",1,1,1,1,1,1,""],[4,"ASC-119-5S-304L-400","BOMBAS","036-BCA-005","ÁGUA SUPER-CLARA",1,1,1,1,1,1,""],[4,"ACL-129-5S-304L-300","BOMBAS","036-BCA-006","CHUVEIROS ALTA PRESSÃO DOS FILTROS DE DISCOS",1,1,1,1,1,1,""],[4,"ASC-145-5S-304L-250","BOMBAS","036-BCA-007","DILUIÇÃO FILTRO DE DISCOS",1,1,1,1,1,1,""],[4,"ASC-149-5S-304L-450","LINHA DE TUBULAÇÃO","ASC-149-5S-304L-450","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"TRA-159-5S-304L-350","LINHA DE TUBULAÇÃO","TRA-159-5S-304L-350","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-158-5S-304L-150","LINHA DE TUBULAÇÃO","ARB-158-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-157-5S-304L-150","LINHA DE TUBULAÇÃO","ARB-157-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"DTA-298-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-298-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"DTA-128-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-128-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"DTA-297-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-297-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"TRA-143-5S-304L-450","LINHA DE TUBULAÇÃO","TRA-143-5S-304L-450","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-150-5S-304L-250","LINHA DE TUBULAÇÃO","ASC-150-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-153-5S-304L-200","LINHA DE TUBULAÇÃO","ASC-153-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-155-5S-304-200","LINHA DE TUBULAÇÃO","ASC-155-5S-304-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-147-5S-304L-250","LINHA DE TUBULAÇÃO","ASC-147-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-071-5S-304L-250","LINHA DE TUBULAÇÃO","ASC-071-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-156-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-156-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-202-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-202-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-213-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-213-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-206-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-206-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-215-5S-304-25","LINHA DE TUBULAÇÃO","ACL-215-5S-304-25","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-218-5S-304L-25","LINHA DE TUBULAÇÃO","ACL-218-5S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-278-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-278-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-221-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-221-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-222-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-222-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-223-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-223-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-224-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-224-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-232-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-232-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-225-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-225-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-125-5S-304L-250","LINHA DE TUBULAÇÃO","ACL-125-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-185-5S-304L-200","LINHA DE TUBULAÇÃO","ACL-185-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-229-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-229-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-227-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-227-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-228-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-228-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-230-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-230-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-231-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-231-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-324-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-324-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-299-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-299-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-309-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-309-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-300-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-300-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-231-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-231-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-203-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-203-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-204-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-204-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-193-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-193-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-194-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-194-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-195-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-195-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-212-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-212-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-211-10S-304L-25","LINHA DE TUBULAÇÃO","ACL-211-10S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-207-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-207-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-208-102-304L-25","LINHA DE TUBULAÇÃO","ACL-208-102-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-176-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-176-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-196-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-196-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-197-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-197-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-199-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-199-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-200-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-200-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-173-5S-304L-200","LINHA DE TUBULAÇÃO","ACL-173-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-226-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-226-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-233-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-233-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-234-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-234-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-235-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-235-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-236-5S-304L-65","LINHA DE TUBULAÇÃO","ACL-236-5S-304L-65","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-237-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-237-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-177-5S-304L-50","LINHA DE TUBULAÇÃO","ARB-177-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-238-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-238-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-239-5S-304L-65","LINHA DE TUBULAÇÃO","ACL-239-5S-304L-65","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-240-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-240-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-245-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-245-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"TRA-246-5S-304L-200","LINHA DE TUBULAÇÃO","TRA-246-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-248-5S-304L-300","LINHA DE TUBULAÇÃO","ACL-248-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"DTA-247-5S-304L-100","LINHA DE TUBULAÇÃO","DTA-247-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-251-5S-304L-100","LINHA DE TUBULAÇÃO","ACL-251-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"TRA-252-5S-304L-200","LINHA DE TUBULAÇÃO","TRA-252-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"DTA-253-5S-304L-100","LINHA DE TUBULAÇÃO","DTA-253-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-154-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-154-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-127-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-127-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-126-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-126-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-257-10S-304L-20","LINHA DE TUBULAÇÃO","ACL-257-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-124-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-124-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-260-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-260-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-261-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-261-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-172-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-172-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-268-5S-304L-50","LINHA DE TUBULAÇÃO","ACL-268-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-269-5S-304L-40","LINHA DE TUBULAÇÃO","ACL-269-5S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-270-10S-304L-20","LINHA DE TUBULAÇÃO","ACL-270-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-271-10S-304L-20","LINHA DE TUBULAÇÃO","ACL-271-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-272-10S-304L-20","LINHA DE TUBULAÇÃO","ACL-272-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-273-10S-304L-20","LINHA DE TUBULAÇÃO","ACL-273-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-174-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-174-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-175-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-175-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-178-5S-304L-150","LINHA DE TUBULAÇÃO","ARB-178-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-119-5S-304L-400","LINHA DE TUBULAÇÃO","ASC-119-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-120-5S-304L-250","LINHA DE TUBULAÇÃO","ASC-120-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-122-5S-304L-150","LINHA DE TUBULAÇÃO","ASC-122-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-123-5S-304L-65","LINHA DE TUBULAÇÃO","ASC-123-5S-304L-65","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-170-5S-304L-80","LINHA DE TUBULAÇÃO","ASC-170-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-129-5S-304L-300","LINHA DE TUBULAÇÃO","ACL-129-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-130-5S-304L-200","LINHA DE TUBULAÇÃO","ACL-130-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-131-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-131-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-133-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-133-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-134-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-134-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-132-5S-304L-150","LINHA DE TUBULAÇÃO","ACL-132-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-135-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-135-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ACL-136-5S-304L-80","LINHA DE TUBULAÇÃO","ACL-136-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-145-5S-304L-250","LINHA DE TUBULAÇÃO","ASC-145-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-146-5S-304L-200","LINHA DE TUBULAÇÃO","ASC-146-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-092-5S-304L-150","LINHA DE TUBULAÇÃO","ASC-092-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-148-5S-304L-150","LINHA DE TUBULAÇÃO","ASC-148-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-166-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-166-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-161-5S-304L-350","LINHA DE TUBULAÇÃO","ARB-161-5S-304L-350","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-162-5S-304L-100","LINHA DE TUBULAÇÃO","ARB-162-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-075-5S-404L-200","LINHA DE TUBULAÇÃO","ARB-075-5S-404L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-205-5S-304L-300","LINHA DE TUBULAÇÃO","ARB-205-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-067-5S-304L-700","LINHA DE TUBULAÇÃO","ARB-067-5S-304L-700","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-179-5S-304L-450","LINHA DE TUBULAÇÃO","ARB-179-5S-304L-450","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-180-5S-304L-500","LINHA DE TUBULAÇÃO","ARB-180-5S-304L-500","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-098-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-098-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-091-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-091-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ARB-096-5S-304L-300","LINHA DE TUBULAÇÃO","ARB-096-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-080-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-080-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-100-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-100-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-104-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-104-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-121-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-121-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-329-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-329-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-330-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-330-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-331-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-331-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-332-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-332-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-333-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-333-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-334-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-334-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-335-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-335-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ASC-336-10S-304L-20","LINHA DE TUBULAÇÃO","ASC-336-10S-304L-20","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ABM-327-5S-304L-200","LINHA DE TUBULAÇÃO","ABM-327-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ABM-192-5S-304L-100","LINHA DE TUBULAÇÃO","ABM-192-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ABM-191-5S-304L-200","LINHA DE TUBULAÇÃO","ABM-191-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ABM-189-5S-304L-100","LINHA DE TUBULAÇÃO","ABM-189-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"ABM-103-5S-304L-200","LINHA DE TUBULAÇÃO","ABM-103-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"AFF-190-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-190-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[4,"AFF-151-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-151-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"035-CHT-009","INSTRUMENTOS","035-SS-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"035-CHT-007","INSTRUMENTOS","035-LI-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-201-5S-304L-100","INSTRUMENTOS","036-PI-02","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-295-5S-304L-100","INSTRUMENTOS","036-PI","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"035-CHT-008","INSTRUMENTOS","035-LT-016","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-282-5S-304L-150","INSTRUMENTOS","036-LT-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-282-5S-304L-150","INSTRUMENTOS","036-PI-04","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-282-5S-304L-150","INSTRUMENTOS","036-LV-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-283-5S-304L-100","INSTRUMENTOS","036-FT-036","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"035-CHT-006","INSTRUMENTOS","036-LT-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-279-5S-304L-80","INSTRUMENTOS","036-LV-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-275-5S-304L-150","INSTRUMENTOS","036-LT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-275-5S-304L-150","INSTRUMENTOS","036-PI-03","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-275-5S-304L-150","INSTRUMENTOS","036-FT-035","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"RPE-275-5S-304L-150","INSTRUMENTOS","036-CT-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[5,"035-CHT-006","VÁLVULA CONTROLE / ON-OFF","036-VAP-062","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[5,"RPE-289-5S-304L-200","VALVULA MANUAL","035-VGC-306","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-292-5S-304L-100","VALVULA MANUAL","035-VGC-310","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-293-5S-304L-100","VALVULA MANUAL","035-VGC-311","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-201-5S-304L-100","VALVULA MANUAL","036-VGC-294","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-201-5S-304L-100","VALVULA MANUAL","036-VGC-300","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-295-5S-304L-100","VALVULA MANUAL","036-VGC-081","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-295-5S-304L-100","VALVULA MANUAL","036-VGC-301","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-187-5S-304L-100","VALVULA MANUAL","036-VEF-001","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-187-5S-304L-100","VALVULA MANUAL","036-VGC-102","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-186-5S-304L-100","VALVULA MANUAL","036-VGC-292","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-184-5S-304L-100","VALVULA MANUAL","036-VGC-105","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-282-5S-304L-150","VALVULA MANUAL","036-VGC-295","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-281-5S-304L-100","VALVULA MANUAL","036-VGC-318","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-283-5S-304L-100","VALVULA MANUAL","036-VGC-326","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-277-5S-304L-80","VALVULA MANUAL","036-VGC-317","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-276-5S-304L-80","VALVULA MANUAL","036-VGC-253","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-276-5S-304L-80","VALVULA MANUAL","036-VGC-262","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-275-5S-304L-150","VALVULA MANUAL","036-VGC-319","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-275-5S-304L-150","VALVULA MANUAL","036-VEF-314","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-275-5S-304L-150","VALVULA MANUAL","036-VGC-312","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-275-5S-304L-150","VALVULA MANUAL","036-VRP-313","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"RPE-274-5S-304L-100","VALVULA MANUAL","036-VGC-296","VALVULA MANUAL",1,4,4,4,4,4,""],[5,"035-CHT-009","EQUIPAMENTOS","035-EST-005","Esteira Reversível",1,1,1,1,1,1,""],[5,"035-CHT-007","EQUIPAMENTOS","035-CMP-001","Compax CFX80 (R)",1,1,1,1,1,1,""],[5,"RPE-287-5S-304L-200","EQUIPAMENTOS","035-VEF-304","",1,1,1,1,1,1,""],[5,"","EQUIPAMENTOS","035-EST-004","DinoScreen DS75",1,1,1,1,1,1,""],[5,"RPE-288-5S-304L-200","EQUIPAMENTOS","035-RTD-001","Screenex 60",1,1,1,1,1,1,""],[5,"RPE-292-5S-304L-100","EQUIPAMENTOS","035-RTD-002","Sedimator SMF 28.2",1,1,1,1,1,1,""],[5,"RPE-201-5S-304L-100","BOMBAS","036-BCM-020","FOSSO DAS CANALETAS RESERVA",1,1,1,1,1,1,""],[5,"RPE-295-5S-304L-100","BOMBAS","036-BCM-019","FOSSO DAS CANALETAS",1,1,1,1,1,1,""],[5,"035-CHT-008","EQUIPAMENTOS","036-CMP-002","Minipress x 504",1,1,1,1,1,1,""],[5,"RPE-282-5S-304L-150","TANQUES / TORRES","036-TQE-002","Tanque de Efluente 5m³",1,4,4,4,4,4,""],[5,"RPE-282-5S-304L-150","BOMBAS","036-BCM-017","DESCARGA DE EFLUENTES",1,1,1,1,1,1,""],[5,"035-CHT-006","EQUIPAMENTOS","036-DPH-002","Elephant ET 3.16",1,1,1,1,1,1,""],[5,"RPE-275-5S-304L-150","TANQUES / TORRES","036-TQE-003","Tanque de Lodo 10m³",1,4,4,4,4,4,""],[5,"RPE-275-5S-304L-150","AGITADORES","036-AGM-004","Agitador Para Tanque de Lodo",1,1,1,1,1,1,""],[5,"RPE-275-5S-304L-150","BOMBAS","036-BCM-018","TANQUE DE LODO",1,1,1,1,1,1,""],[5,"RPE-287-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-287-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-288-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-288-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-289-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-289-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-290-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-290-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-292-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-292-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-293-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-293-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-294-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-294-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-201-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-201-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-188-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-188-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-295-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-295-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-187-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-187-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-186-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-186-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-184-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-184-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-280-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-280-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-282-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-282-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-281-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-281-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-283-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-283-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-279-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-279-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-277-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-277-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-276-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-276-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-275-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-275-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[5,"RPE-274-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-274-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"","INSTRUMENTOS","035-LT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"MAP-021-5S-304L-300","INSTRUMENTOS","035-PT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"MAP-021-5S-304L-300","INSTRUMENTOS","035-FT-006","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"MAP-022-5S-304L-300","INSTRUMENTOS","035-PT-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"MAP-022-5S-304L-300","INSTRUMENTOS","035-FT-007","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"ARE-026-5S-304L-400","INSTRUMENTOS","035-LT-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"ARE-029-5S-304L-500","INSTRUMENTOS","035-PT-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"ARE-031-5S-304L-200","INSTRUMENTOS","035-CV-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"ARE-032-5S-304L-200","INSTRUMENTOS","035-CV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[6,"","VÁLVULA CONTROLE / ON-OFF","035-HV-004","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"DTA-003-5S-304-400","VÁLVULA CONTROLE / ON-OFF","035-HV-001","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"MAP-014-5S-304L-300","VÁLVULA CONTROLE / ON-OFF","035-HV-012","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"RLE-012-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-VAP-009","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"RLE-012-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-VAP010","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"RLE-012-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","035-VAP-011","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"MAP-019-5S-304L-400","VÁLVULA CONTROLE / ON-OFF","035-VAP-015","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"MAP-021-5S-304L-300","VÁLVULA CONTROLE / ON-OFF","035-VAP-016","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"RPE-024-5S-304L-400","VÁLVULA CONTROLE / ON-OFF","035-VAP-017","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"MAP-020-5S-304L-400","VÁLVULA CONTROLE / ON-OFF","035-VAP-019","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"MAP-022-5S-304L-300","VÁLVULA CONTROLE / ON-OFF","035-VAP-020","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"RPE-023-5S-304L-400","VÁLVULA CONTROLE / ON-OFF","035-VAP-021","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[6,"","VALVULA MANUAL","035-VGC-137","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"AFF-305-10S-304L-15","VALVULA MANUAL","035-VEF-011","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"AFF-305-10S-304L-15","VALVULA MANUAL","035-VRM-349","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-013-5S-304L-300","VALVULA MANUAL","035-VGC-346","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"DTA-017-5S-304L-80","VALVULA MANUAL","035-VGC-029","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-016-5S-304L-300","VALVULA MANUAL","034-VGC-345","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"DTA-018-5S-304L-80","VALVULA MANUAL","035-VGC-033","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-019-5S-304L-400","VALVULA MANUAL","035-VEF-037","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-021-5S-304L-300","VALVULA MANUAL","035-VEF-040","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-021-5S-304L-300","VALVULA MANUAL","035-VGC-041","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"DTA-182-5S-304L-200","VALVULA MANUAL","035-VGC-042","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-020-5S-304L-400","VALVULA MANUAL","035-VEF-047","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"MAP-022-5S-304L-300","VALVULA MANUAL","035-VGC-051","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"DTA-183-5S-304L-200","VALVULA MANUAL","035-VCG-052","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"DTA-028-5S-304L-100","VALVULA MANUAL","035-VGC-064","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"ARE-029-5S-304L-500","VALVULA MANUAL","035-VGC-065","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"ARE-029-5S-304L-500","VALVULA MANUAL","035-VGC-066","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"ARE-031-5S-304L-200","VALVULA MANUAL","035-VGC-048","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"ARE-031-5S-304L-200","VALVULA MANUAL","035-VPR-049","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"ARE-032-5S-304L-200","VALVULA MANUAL","035-VGC-038","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"ARE-032-5S-304L-200","VALVULA MANUAL","035-VPR-039","VALVULA MANUAL",1,4,4,4,4,4,""],[6,"","EQUIPAMENTOS","035-DSM-001","IntensaPulper™ IP73R-G.C",1,1,1,1,1,1,""],[6,"","EQUIPAMENTOS","035-RED-001","Redutor para acionamento do IntensaPulper™ IP73R-G.C",1,1,1,1,1,1,""],[6,"","EQUIPAMENTOS","035-ETF-001","Esteira de Alimentação do Pulper",1,1,1,1,1,1,""],[6,"","EQUIPAMENTOS","035-TTR-001","Tira-Trança ZW3",1,1,1,1,1,1,""],[6,"","EQUIPAMENTOS","035-CTD-001","Cortador de Trança ZS11",1,1,1,1,1,1,""],[6,"","EQUIPAMENTOS","035-UHD-001","Unidade Hidráulica do Cortador de Trança ZS11",1,1,1,1,1,1,""],[6,"MAP-014-5S-304L-300","EQUIPAMENTOS","035-CSF-001","Junkomat™ JM 2900",1,1,1,1,1,1,""],[6,"MAP-015-5S-304L-300","EQUIPAMENTOS","035-BCM-003","INTENSAPUMP 1",1,1,1,1,1,1,""],[6,"MAP-016-5S-304L-300","EQUIPAMENTOS","035-BCM-004","INTENSAPUMP 2",1,1,1,1,1,1,""],[6,"MAP-019-5S-304L-400","EQUIPAMENTOS","035-DPV-001","IntensaMaxx™ IM15",1,1,1,1,1,1,""],[6,"RPE-025-5S-304L-400","EQUIPAMENTOS","035-TCR-001","IntensaScreenDrum™ ISD20  (tambor classificador de rejeitos)",1,1,1,1,1,1,""],[6,"MAP-020-5S-304L-400","EQUIPAMENTOS","035-DPV-002","IntensaMaxx™ IM15",1,1,1,1,1,1,""],[6,"035-CHT-002","EQUIPAMENTOS","035-EST-002","Esteira do IntensaScreenDrum ISD20",1,1,1,1,1,1,""],[6,"ARE-026-5S-304L-400","TANQUES / TORRES","035-TQA-001","Tanque de Agua do IntensaScreenDrum 8m³",1,4,4,4,4,4,""],[6,"ARE-029-5S-304L-500","BOMBAS","035-BCA-001","ÁGUA DE LAVAGEM DOS INTENSAMAXX",1,1,1,1,1,1,""],[6,"AFF-305-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-305-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"DTA-003-5S-304-400","LINHA DE TUBULAÇÃO","DTA-003-5S-304-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"RSP-328-5S-304L-500","LINHA DE TUBULAÇÃO","RSP-328-5S-304L-500","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-014-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-014-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-013-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-013-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"RLE-011-5S-304L-200","LINHA DE TUBULAÇÃO","RLE-011-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"RLE-012-5S-304L-80","LINHA DE TUBULAÇÃO","RLE-012-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-015-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-015-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"DTA-017-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-017-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-016-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-016-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"DTA-018-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-018-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-019-5S-304L-400","LINHA DE TUBULAÇÃO","MAP-019-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-021-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-021-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"DTA-182-5S-304L-200","LINHA DE TUBULAÇÃO","DTA-182-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"RPE-024-5S-304L-400","LINHA DE TUBULAÇÃO","RPE-024-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"RPE-025-5S-304L-400","LINHA DE TUBULAÇÃO","RPE-025-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-020-5S-304L-400","LINHA DE TUBULAÇÃO","MAP-020-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"MAP-022-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-022-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"DTA-183-5S-304L-200","LINHA DE TUBULAÇÃO","DTA-183-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"RPE-023-5S-304L-400","LINHA DE TUBULAÇÃO","RPE-023-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"ARE-026-5S-304L-400","LINHA DE TUBULAÇÃO","ARE-026-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"DTA-028-5S-304L-100","LINHA DE TUBULAÇÃO","DTA-028-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"TRA-027-5S-304L-250","LINHA DE TUBULAÇÃO","TRA-027-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"ARE-029-5S-304L-500","LINHA DE TUBULAÇÃO","ARE-029-5S-304L-500","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"ARE-030-5S-304L-250","LINHA DE TUBULAÇÃO","ARE-030-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"ARE-031-5S-304L-200","LINHA DE TUBULAÇÃO","ARE-031-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[6,"ARE-032-5S-304L-200","LINHA DE TUBULAÇÃO","ARE-032-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"MAP-002-5S-304L-350","INSTRUMENTOS","035-CT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"MAP-002-5S-304L-350","INSTRUMENTOS","035-PT-04A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"RLE-037-5S-304l-150","INSTRUMENTOS","035-PT-05A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"RLE-038-5S-304L-150","INSTRUMENTOS","035-PT-05B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"RLE-038-5S-304L-150","INSTRUMENTOS","035-FT-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"RLE-038-5S-304L-150","INSTRUMENTOS","035-FV-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"MAP-010-5S-304L-200","INSTRUMENTOS","035-PV-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"MAP-009-5S-304L-400","INSTRUMENTOS","035-PT-04B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"MAP-009-5S-304L-400","INSTRUMENTOS","035-FT-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"MAP-009-5S-304L-400","INSTRUMENTOS","035-FV-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"DTA-039-5S-304L-200","INSTRUMENTOS","035-LT-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[7,"MAP-001-5S-304L-600","VÁLVULA CONTROLE / ON-OFF","035-HV-066","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RPE-034-5S-304L-200","VÁLVULA CONTROLE / ON-OFF","035-VAP-027","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RPE-034-5S-304L-200","VÁLVULA CONTROLE / ON-OFF","035-VAP-028","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RPE-209-10S-304L-25","VÁLVULA CONTROLE / ON-OFF","035-VAP-029","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RLE-036-5S-304-200","VÁLVULA CONTROLE / ON-OFF","035-VGC-075","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"DTA-042-5S-304L-150","VÁLVULA CONTROLE / ON-OFF","035-VGC-076","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RLE-198-10S-304L-25","VÁLVULA CONTROLE / ON-OFF","035-VEF-074","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RLE-037-5S-304l-150","VÁLVULA CONTROLE / ON-OFF","035-VAP-030","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RLE-037-5S-304l-150","VÁLVULA CONTROLE / ON-OFF","035-VAP-031","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RPE-263-5S-304L-25","VÁLVULA CONTROLE / ON-OFF","035-VAP-032","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[7,"RLE-037-5S-304l-150","VALVULA MANUAL","035-VEF-077","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"RLE-037-5S-304l-150","VALVULA MANUAL","035-VGP-078","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"RLE-038-5S-304L-150","VALVULA MANUAL","035-VEF-080","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"RLE-038-5S-304L-150","VALVULA MANUAL","035-VGC-079","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"MAP-010-5S-304L-200","VALVULA MANUAL","035-VGC-067","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"MAP-009-5S-304L-400","VALVULA MANUAL","035-VEF-005","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"MAP-009-5S-304L-400","VALVULA MANUAL","035-VEF-068","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"DTA-039-5S-304L-200","VALVULA MANUAL","035-VGC-108","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"DTA-039-5S-304L-200","VALVULA MANUAL","035-VGC-107","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"AFF-152-10S-304-15","VALVULA MANUAL","035-VEF-124","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"AFF-152-10S-304-15","VALVULA MANUAL","035-VRM-350","VALVULA MANUAL",1,4,4,4,4,4,""],[7,"MAP-001-5S-304L-600","BOMBAS","035-BCM-001","DESCARGA DO DESAGREGADOR",1,1,1,1,1,1,""],[7,"MAP-002-5S-304L-350","EQUIPAMENTOS","035-SCM-001","Bateria de Separadores Alta Consistência - IDH600-150 (1º estagio Protector System)",1,4,4,4,4,4,""],[7,"RPE-034-5S-304L-200","TANQUES / TORRES","035-TQM-001","Tanque de Sedimentação (Protector System)",1,4,4,4,4,4,""],[7,"RLE-036-5S-304-200","BOMBAS","035-BCM-002","ALIM. 2o ESTÁGIO DO PROTECTOR SYSTEM",1,1,1,1,1,1,""],[7,"RLE-037-5S-304l-150","EQUIPAMENTOS","035-SCM-002","Separador de Alta Consistência IDH300-80 (2º estagio Protector System)",1,1,1,1,1,1,""],[7,"DTA-039-5S-304L-200","TANQUES / TORRES","035-TRM-001","Torre de Massa Desagregada 500m³",1,4,4,4,4,4,""],[7,"DTA-039-5S-304L-200","AGITADORES","035-AGM-001","Agitador - Torre de Massa Desagregada 500m³",1,1,1,1,1,1,""],[7,"MAP-001-5S-304L-600","LINHA DE TUBULAÇÃO","MAP-001-5S-304L-600","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"DTA-322-5S-304L-100","LINHA DE TUBULAÇÃO","DTA-322-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"MAP-002-5S-304L-350","LINHA DE TUBULAÇÃO","MAP-002-5S-304L-350","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"AFF-301-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-301-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-034-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-034-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-210-10S-304L-300","LINHA DE TUBULAÇÃO","RPE-210-10S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-209-10S-304L-25","LINHA DE TUBULAÇÃO","RPE-209-10S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RLE-036-5S-304-200","LINHA DE TUBULAÇÃO","RLE-036-5S-304-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"DTA-042-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-042-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RLE-198-10S-304L-25","LINHA DE TUBULAÇÃO","RLE-198-10S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-291-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-291-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RLE-037-5S-304l-150","LINHA DE TUBULAÇÃO","RLE-037-5S-304l-150","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-262-5S-304L-300","LINHA DE TUBULAÇÃO","RPE-262-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-264-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-264-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RPE-263-5S-304L-25","LINHA DE TUBULAÇÃO","RPE-263-5S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"RLE-038-5S-304L-150","LINHA DE TUBULAÇÃO","RLE-038-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"MAP-010-5S-304L-200","LINHA DE TUBULAÇÃO","MAP-010-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"MAP-009-5S-304L-400","LINHA DE TUBULAÇÃO","MAP-009-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"DTA-039-5S-304L-200","LINHA DE TUBULAÇÃO","DTA-039-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"TRA-033-5S-304L-500","LINHA DE TUBULAÇÃO","TRA-033-5S-304L-500","TUBULAÇÃO",1,4,4,4,4,4,""],[7,"AFF-152-10S-304-15","LINHA DE TUBULAÇÃO","AFF-152-10S-304-15","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-040-5S-304L-500","INSTRUMENTOS","036-CT-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-041-5S-304L-300","INSTRUMENTOS","036-HCV-001","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-041-5S-304L-300","INSTRUMENTOS","036-PT-04A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-044-5S-304L-250","INSTRUMENTOS","036-PT-04B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-044-5S-304L-250","INSTRUMENTOS","036-FT-008","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-044-5S-304L-250","INSTRUMENTOS","036-FV-008","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"RPE-046-5S-304L-200","INSTRUMENTOS","036-FT-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"RPE-046-5S-304L-200","INSTRUMENTOS","036-FV-009","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-047-5S-304L-200","INSTRUMENTOS","036-FT-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-047-5S-304L-200","INSTRUMENTOS","036-PT-03A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-047-5S-304L-200","INSTRUMENTOS","036-PI-31","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-048-5S-304L-200","INSTRUMENTOS","036-PI-32","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-048-5S-304L-200","INSTRUMENTOS","036-PT-03B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-048-5S-304L-200","INSTRUMENTOS","036-FV-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"RLE-214-5S-304L-150","INSTRUMENTOS","036-CT-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"RLE-214-5S-304L-150","INSTRUMENTOS","036-FT-006","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"RLE-214-5S-304L-150","INSTRUMENTOS","036-FV-006","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-052-5S-304L-100","INSTRUMENTOS","036-PT-01A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-056-5S-304L-100","INSTRUMENTOS","036-PT-01B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-056-5S-304L-100","INSTRUMENTOS","036-FT-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-056-5S-304L-100","INSTRUMENTOS","036-FV-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-057-5S-304L-100","INSTRUMENTOS","036-PT-02A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-061-5S-304L-100","INSTRUMENTOS","036-PT-02B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-061-5S-304L-100","INSTRUMENTOS","036-FT-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-061-5S-304L-100","INSTRUMENTOS","036-FV-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[8,"MAP-040-5S-304L-500","VÁLVULA CONTROLE / ON-OFF","036-HV-046","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"MAP-041-5S-304L-300","VÁLVULA CONTROLE / ON-OFF","036-VTA-112","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"MAP-047-5S-304L-200","VÁLVULA CONTROLE / ON-OFF","036-HV-044","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"MAP-050-5S-304L-250","VÁLVULA CONTROLE / ON-OFF","036-HV-033","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"RPE-219-5S-304L-150","VÁLVULA CONTROLE / ON-OFF","036-VAP-034","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"RPE-219-5S-304L-150","VÁLVULA CONTROLE / ON-OFF","036-VAP-035","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"RPE-220-10S-304L-25","VÁLVULA CONTROLE / ON-OFF","036-VAP-037","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"DTA-055-5S-304L-50","VÁLVULA CONTROLE / ON-OFF","036VEF-091","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"MAP-051-5S-304L-250","VÁLVULA CONTROLE / ON-OFF","036-HV-038","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"RPE-216-5S-304L-150","VÁLVULA CONTROLE / ON-OFF","036-VAP-039","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"RPE-216-5S-304L-150","VÁLVULA CONTROLE / ON-OFF","036-VAP-040","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"RPE-217-5S-304L-25","VÁLVULA CONTROLE / ON-OFF","036-VAP-042","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[8,"AFF-302-10S-304L-15","VALVULA MANUAL","036-VEF-367","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-045-5S-304L-80","VALVULA MANUAL","036-VGC-120","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-044-5S-304L-250","VALVULA MANUAL","036-VEF-119","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"RPE-046-5S-304L-200","VALVULA MANUAL","036-VEF-118","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"RLE-242-5S-304L-80","VALVULA MANUAL","036-VGP-338","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-319-5S-304L-150","VALVULA MANUAL","036-VGC-178","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-047-5S-304L-200","VALVULA MANUAL","036-VRP-126","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-249-5S-304L-150","VALVULA MANUAL","036-VGC-127","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-250-5S-304L-80","VALVULA MANUAL","036-VGC-128","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-048-5S-304L-200","VALVULA MANUAL","036-VEF-129","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"RLE-214-5S-304L-150","VALVULA MANUAL","036-VEF-187","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"RLE-214-5S-304L-150","VALVULA MANUAL","036-VGC-332","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"RLE-214-5S-304L-150","VALVULA MANUAL","036-VGC-333","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-254-5S-304L-250","VALVULA MANUAL","036-VGC-085","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-050-5S-304L-250","VALVULA MANUAL","036-VEF-086","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-052-5S-304L-100","VALVULA MANUAL","036-VGP-087","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-053-5S-304L-100","VALVULA MANUAL","036-VGC-088","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-054-5S-304L-150","VALVULA MANUAL","036-VGC-096","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-056-5S-304L-100","VALVULA MANUAL","036-VEF-092","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-265-5S-304L-150","VALVULA MANUAL","036-VGC-093","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-051-5S-304L-250","VALVULA MANUAL","036-VEF-094","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-057-5S-304L-100","VALVULA MANUAL","036-VGP-095","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"DTA-060-5S-304L-50","VALVULA MANUAL","036-VEF-099","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-061-5S-304L-100","VALVULA MANUAL","036-VEF-100","VALVULA MANUAL",1,4,4,4,4,4,""],[8,"MAP-040-5S-304L-500","BOMBAS","036-BCM-001","TORRE DE MASSA DESAGREGADA",1,1,1,1,1,1,""],[8,"MAP-041-5S-304L-300","EQUIPAMENTOS","036-DPV-001","IntegraScreen IS10/300",1,1,1,1,1,1,""],[8,"MAP-047-5S-304L-200","BOMBAS","036-BCM-002","ALIM. FIBERSORTER",1,1,1,1,1,1,""],[8,"MAP-047-5S-304L-200","EQUIPAMENTOS","036-DPH-001","Fibersorter FS3B",1,1,1,1,1,1,""],[8,"MAP-050-5S-304L-250","BOMBAS","036-BCM-003","ALIM. COMBISORTER 1",1,1,1,1,1,1,""],[8,"MAP-052-5S-304L-100","EQUIPAMENTOS","036-DPV-002","IntegraCombisorter 1 ICS10/70",1,1,1,1,1,1,""],[8,"036-CHT-004","EQUIPAMENTOS","036-EST-003","Esteira do Combisorter",1,1,1,1,1,1,""],[8,"MAP-051-5S-304L-250","BOMBAS","036-BCM-004","ALIM. COMBISORTER 2",1,1,1,1,1,1,""],[8,"MAP-057-5S-304L-100","EQUIPAMENTOS","036-DPV-003","IntegraCombisorter 2 ICS10/70",1,1,1,1,1,1,""],[8,"MAP-040-5S-304L-500","LINHA DE TUBULAÇÃO","MAP-040-5S-304L-500","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-041-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-041-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"AFF-302-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-302-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-045-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-045-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-044-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-044-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-058-5S-304L-400","LINHA DE TUBULAÇÃO","MAP-058-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-046-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-046-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RLE-242-5S-304L-80","LINHA DE TUBULAÇÃO","RLE-242-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-319-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-319-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-047-5S-304L-200","LINHA DE TUBULAÇÃO","MAP-047-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-249-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-249-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-250-5S-304L-80","LINHA DE TUBULAÇÃO","DTA-250-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-048-5S-304L-200","LINHA DE TUBULAÇÃO","MAP-048-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RLE-214-5S-304L-150","LINHA DE TUBULAÇÃO","RLE-214-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-254-5S-304L-250","LINHA DE TUBULAÇÃO","DTA-254-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-049-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-049-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-050-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-050-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-052-5S-304L-100","LINHA DE TUBULAÇÃO","MAP-052-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-053-5S-304L-100","LINHA DE TUBULAÇÃO","MAP-053-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-054-5S-304L-150","LINHA DE TUBULAÇÃO","MAP-054-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RLE-255-5S-304L-150","LINHA DE TUBULAÇÃO","RLE-255-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-219-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-219-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-220-10S-304L-25","LINHA DE TUBULAÇÃO","RPE-220-10S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-059-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-059-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-055-5S-304L-50","LINHA DE TUBULAÇÃO","DTA-055-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-056-5S-304L-100","LINHA DE TUBULAÇÃO","MAP-056-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-181-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-181-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-265-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-265-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-051-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-051-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-057-5S-304L-100","LINHA DE TUBULAÇÃO","MAP-057-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"DTA-060-5S-304L-50","LINHA DE TUBULAÇÃO","DTA-060-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"MAP-061-5S-304L-100","LINHA DE TUBULAÇÃO","MAP-061-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RLE-256-5S-304L-150","LINHA DE TUBULAÇÃO","RLE-256-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-216-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-216-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-217-5S-304L-25","LINHA DE TUBULAÇÃO","RPE-217-5S-304L-25","TUBULAÇÃO",1,4,4,4,4,4,""],[8,"RPE-267-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-267-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"MAP-079-5S-304L-80","INSTRUMENTOS","036-HCV-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-079-5S-304L-80","INSTRUMENTOS","036-PT-08A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-079-5S-304L-80","INSTRUMENTOS","036-PI-24","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-337-5S-304L-80","INSTRUMENTOS","036-PI-33","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-337-5S-304L-80","INSTRUMENTOS","036-PT-08C","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-337-5S-304L-80","INSTRUMENTOS","036-FT-017","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-337-5S-304L-80","INSTRUMENTOS","036-FV-017","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-337-5S-304L-80","INSTRUMENTOS","036-PI-33","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-076-5S-304L-80","INSTRUMENTOS","036-PT-08B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-076-5S-304L-80","INSTRUMENTOS","036-PI-25","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-077-5S-304L-150","INSTRUMENTOS","036-HCV-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-077-5S-304L-150","INSTRUMENTOS","036-PT-07A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-077-5S-304L-150","INSTRUMENTOS","036-PI-21","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-078-5S-304L-80","INSTRUMENTOS","036-FT-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-078-5S-304L-80","INSTRUMENTOS","036-FV-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-078-5S-304L-80","INSTRUMENTOS","036-PT-07C","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-078-5S-304L-80","INSTRUMENTOS","036-PI-23","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-072-5S-304L-150","INSTRUMENTOS","036-PT-07B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-072-5S-304L-150","INSTRUMENTOS","036-PI-22","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-073-5S-304L-250","INSTRUMENTOS","036-HCV-002","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-073-5S-304L-250","INSTRUMENTOS","036-PT-06A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-073-5S-304L-250","INSTRUMENTOS","036-PI-18","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-074-5S-304L-150","INSTRUMENTOS","036-PI-20","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-074-5S-304L-150","INSTRUMENTOS","036-FT-013","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-074-5S-304L-150","INSTRUMENTOS","036-FV-013","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-064-5S-304L-250","INSTRUMENTOS","036-PI-19","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"MAP-064-5S-304L-250","INSTRUMENTOS","036-PT-06B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"ARB-168-5S-304L-150","INSTRUMENTOS","036-CV-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"ARB-168-5S-304L-150","INSTRUMENTOS","036-PI-26","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"ARB-168-5S-304L-150","INSTRUMENTOS","036-PT-09A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-169-5S-304L-50","INSTRUMENTOS","036-PI-28","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-169-5S-304L-50","INSTRUMENTOS","036-PT-09C","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-169-5S-304L-50","INSTRUMENTOS","036-FT-018","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-169-5S-304L-50","INSTRUMENTOS","036-FV-018","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"ARB-065-5S-304L-150","INSTRUMENTOS","036-PT-09B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"ARB-065-5S-304L-150","INSTRUMENTOS","036-PI-27","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[9,"RPE-337-5S-304L-80","VALVULA MANUAL","036-VEF-169","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"RPE-337-5S-304L-80","VALVULA MANUAL","036-VEF-272","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-076-5S-304L-80","VALVULA MANUAL","036-VEF-174","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-076-5S-304L-80","VALVULA MANUAL","036-VGP-175","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-077-5S-304L-150","VALVULA MANUAL","036-VEF-161","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"RPE-078-5S-304L-80","VALVULA MANUAL","036-VEF-167","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-072-5S-304L-150","VALVULA MANUAL","036-VEF-165","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-072-5S-304L-150","VALVULA MANUAL","036-VEF-164","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-072-5S-304L-150","VALVULA MANUAL","036-VGP-162","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-073-5S-304L-250","VALVULA MANUAL","036-VEF-152","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-073-5S-304L-250","VALVULA MANUAL","036-VEF-157","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"RPE-074-5S-304L-150","VALVULA MANUAL","036-VEF-160","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"RPE-074-5S-304L-150","VALVULA MANUAL","036-VEF-156","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-064-5S-304L-250","VALVULA MANUAL","036-VEF-158","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-064-5S-304L-250","VALVULA MANUAL","036-VEF-155","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-064-5S-304L-250","VALVULA MANUAL","036-VGP-153","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"ARB-168-5S-304L-150","VALVULA MANUAL","036-VEF-180","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"ARB-168-5S-304L-150","VALVULA MANUAL","036-VEF-184","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"RPE-169-5S-304L-50","VALVULA MANUAL","036-VEF-186","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"RPE-169-5S-304L-50","VALVULA MANUAL","036-VEF-183","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"ARB-065-5S-304L-150","VALVULA MANUAL","036-VEF-185","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"ARB-065-5S-304L-150","VALVULA MANUAL","036-VEF-182","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"ARB-065-5S-304L-150","VALVULA MANUAL","036-VGP-181","VALVULA MANUAL",1,4,4,4,4,4,""],[9,"MAP-079-5S-304L-80","BOMBAS","036-BCM-008","4o ESTÁGIO CENTRICLEANERS",1,1,1,1,1,1,""],[9,"MAP-079-5S-304L-80","EQUIPAMENTOS","036-SCM-005","Separador Centrifugo KS250/6 (4º estágio cleaners)",1,1,1,1,1,1,""],[9,"MAP-077-5S-304L-150","BOMBAS","036-BCM-007","3o ESTÁGIO CENTRICLEANERS",1,1,1,1,1,1,""],[9,"MAP-077-5S-304L-150","EQUIPAMENTOS","036-SCM-004","Bateria de Separadores InduraClean IDC-5I-IS6 (3º estágio cleaners)",1,4,4,4,4,4,""],[9,"MAP-073-5S-304L-250","BOMBAS","036-BCM-006","2o ESTÁGIO CENTRICLEANERS",1,1,1,1,1,1,""],[9,"ARB-168-5S-304L-150","BOMBAS","036-BCM-013","CLEANERS REVERSOS",1,1,1,1,1,1,""],[9,"ARB-168-5S-304L-150","EQUIPAMENTOS","036-SRM-001","Bateria de Separadores Reversos LT3-B16",1,4,4,4,4,4,""],[9,"MAP-079-5S-304L-80","LINHA DE TUBULAÇÃO","MAP-079-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"RPE-337-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-337-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"RPE-241-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-241-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"MAP-076-5S-304L-80","LINHA DE TUBULAÇÃO","MAP-076-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"MAP-077-5S-304L-150","LINHA DE TUBULAÇÃO","MAP-077-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"RPE-078-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-078-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"MAP-072-5S-304L-150","LINHA DE TUBULAÇÃO","MAP-072-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"MAP-073-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-073-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"RPE-074-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-074-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"MAP-064-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-064-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"ARB-168-5S-304L-150","LINHA DE TUBULAÇÃO","ARB-168-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"RPE-169-5S-304L-50","LINHA DE TUBULAÇÃO","RPE-169-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[9,"ARB-065-5S-304L-150","LINHA DE TUBULAÇÃO","ARB-065-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-063-5S-304L-350","INSTRUMENTOS","036-LT-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-063-5S-304L-350","INSTRUMENTOS","036-PI-05","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-063-5S-304L-350","INSTRUMENTOS","036-CT-003","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-068-5S-304L-400","INSTRUMENTOS","036-PI-14","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-068-5S-304L-400","INSTRUMENTOS","036-PT-05A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-070-5S-304L-200","INSTRUMENTOS","036-PI-17","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-070-5S-304L-200","INSTRUMENTOS","036-PT-05C","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-070-5S-304L-200","INSTRUMENTOS","036-FT-011","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-070-5S-304L-200","INSTRUMENTOS","036-FV-011","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"ARB-167-5S-304L-100","INSTRUMENTOS","036-PI-16","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"ARB-167-5S-304L-100","INSTRUMENTOS","036-PT-05D","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-064-5S-304L-250","INSTRUMENTOS","036-PV-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-069-5S-304L-400","INSTRUMENTOS","036-PI-15","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-069-5S-304L-400","INSTRUMENTOS","036-PT-05B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-069-5S-304L-400","INSTRUMENTOS","036-PT-10A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-081-5S-304L-250","INSTRUMENTOS","036-CT-005","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-081-5S-304L-250","INSTRUMENTOS","036-FT-020","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-081-5S-304L-250","INSTRUMENTOS","036-FV-020","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-082-5S-304L-300","INSTRUMENTOS","036-PT-11A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-087-5S-304L-150","INSTRUMENTOS","036-FT-022","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-087-5S-304L-150","INSTRUMENTOS","036-FV-022","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-084-5S-304L-250","INSTRUMENTOS","036-PT-11B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-084-5S-304L-250","INSTRUMENTOS","036-FT-021","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-084-5S-304L-250","INSTRUMENTOS","036-FV-021","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-084-5S-304L-250","INSTRUMENTOS","036-CT-008","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-088-5S-304L-200","INSTRUMENTOS","036-PT-12A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-090-5S-304L-100","INSTRUMENTOS","036-FT-024","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-090-5S-304L-100","INSTRUMENTOS","036-FV-024","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-086-5S-304L-200","INSTRUMENTOS","036-PT-12B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-086-5S-304L-200","INSTRUMENTOS","036-FT-023","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-086-5S-304L-200","INSTRUMENTOS","036-FV-023","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-093-5S-304L-150","INSTRUMENTOS","036-PT-13A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-097-5S-304L-100","INSTRUMENTOS","036-FT-026","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-097-5S-304L-100","INSTRUMENTOS","036-FV-026","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-095-5S-304L-200","INSTRUMENTOS","036-PT-13B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-095-5S-304L-200","INSTRUMENTOS","036-FT-025","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-095-5S-304L-200","INSTRUMENTOS","036-FV-025","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-099-5S-304L-150","INSTRUMENTOS","036-PT-14A","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-101-5S-304L-80","INSTRUMENTOS","036-FT-028","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-101-5S-304L-80","INSTRUMENTOS","036-FV-028","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-101-5S-304L-80","INSTRUMENTOS","036-CT-007","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-338-5S-304L-100","INSTRUMENTOS","036-PT-14B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-338-5S-304L-100","INSTRUMENTOS","036-FT-027","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"RPE-338-5S-304L-100","INSTRUMENTOS","036-FV-027","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"ARB-043-5S-304L-200","INSTRUMENTOS","036-LT-011","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"ASC-004-5S-304L-150","INSTRUMENTOS","036-PI-13","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"ACL-005-5S-304L-250","INSTRUMENTOS","036-PI-12","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[10,"MAP-063-5S-304L-350","VÁLVULA CONTROLE / ON-OFF","036-HV-074","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[10,"MAP-068-5S-304L-400","VÁLVULA CONTROLE / ON-OFF","036-HV-045","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[10,"RPE-101-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","036-HV-057","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[10,"RPE-102-5S-304L-80","VÁLVULA CONTROLE / ON-OFF","036-HV-056","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[10,"MAP-063-5S-304L-350","VALVULA MANUAL","036-VEF-151","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"DTA-244-5S-304L-150","VALVULA MANUAL","036-VEF-130","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"DTA-083-5S-304L-100","VALVULA MANUAL","036-VGC-198","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-068-5S-304L-400","VALVULA MANUAL","036-VEF-135","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-068-5S-304L-400","VALVULA MANUAL","036-VGP-134","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-068-5S-304L-400","VALVULA MANUAL","036-VEF-142","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-068-5S-304L-400","VALVULA MANUAL","036-VEF-143","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-070-5S-304L-200","VALVULA MANUAL","036-VEF-149","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-070-5S-304L-200","VALVULA MANUAL","036-VEF-150","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-070-5S-304L-200","VALVULA MANUAL","036-VEF-141","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ARB-167-5S-304L-100","VALVULA MANUAL","036-VEF-146","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ARB-167-5S-304L-100","VALVULA MANUAL","036-VEF-147","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ARB-167-5S-304L-100","VALVULA MANUAL","036-VEF-140","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ARB-167-5S-304L-100","VALVULA MANUAL","036-VGP-179","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-069-5S-304L-400","VALVULA MANUAL","036-VEF-144","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-069-5S-304L-400","VALVULA MANUAL","036-VEF-145","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-069-5S-304L-400","VALVULA MANUAL","036-VEF-139","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-069-5S-304L-400","VALVULA MANUAL","036-VGP-327","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"DTA-111-5S-304L-50","VALVULA MANUAL","036-VGP-327","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-085-5S-304L-250","VALVULA MANUAL","036-VGC-329","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-081-5S-304L-250","VALVULA MANUAL","036-VGC-330","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-081-5S-304L-250","VALVULA MANUAL","036-VEF-192","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-082-5S-304L-300","VALVULA MANUAL","036-VEF-193","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-082-5S-304L-300","VALVULA MANUAL","036-VGC-339","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-087-5S-304L-150","VALVULA MANUAL","036-VEF-195","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-084-5S-304L-250","VALVULA MANUAL","036-VEF-194","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-084-5S-304L-250","VALVULA MANUAL","036-VEF-220","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-088-5S-304L-200","VALVULA MANUAL","036-VEF-199","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-088-5S-304L-200","VALVULA MANUAL","036-VGC-340","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-086-5S-304L-200","VALVULA MANUAL","036-VEF-200","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-093-5S-304L-150","VALVULA MANUAL","036-VGC-341","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-093-5S-304L-150","VALVULA MANUAL","036-VEF-205","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-097-5S-304L-100","VALVULA MANUAL","036-VEF-207","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-095-5S-304L-200","VALVULA MANUAL","036-VEF-206","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-099-5S-304L-150","VALVULA MANUAL","036-VEF-211","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-099-5S-304L-150","VALVULA MANUAL","036-VGC-316","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-036-5S-304L-80","VALVULA MANUAL","035-VGC-342","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-101-5S-304L-80","VALVULA MANUAL","036-VEF-213","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-101-5S-304L-80","VALVULA MANUAL","036-VGC-343","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"RPE-338-5S-304L-100","VALVULA MANUAL","036-VEF-212","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ARB-043-5S-304L-200","VALVULA MANUAL","036-VGC-227","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-106-5S-304L-600","VALVULA MANUAL","036-VEF-250","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ASC-004-5S-304L-150","VALVULA MANUAL","036-VEF-229","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ASC-007-10S-304L-40","VALVULA MANUAL","036-VEF-233","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ASC-007-10S-304L-40","VALVULA MANUAL","036-VEF-234","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ACL-005-5S-304L-250","VALVULA MANUAL","036-VEF-228","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ACL--008-10S-304L-40","VALVULA MANUAL","036-VEF-231","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ACL--008-10S-304L-40","VALVULA MANUAL","036-VEF-232","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"ARB-035-10S-304L-40","VALVULA MANUAL","036-VEF-230","VALVULA MANUAL",1,4,4,4,4,4,""],[10,"MAP-063-5S-304L-350","TANQUES / TORRES","036-TQM-001","Tanque de Transferência de Massa 15m³",1,4,4,4,4,4,""],[10,"MAP-063-5S-304L-350","BOMBAS","036-BCM-016","TRANSFERENCIA DE MASSA PARA CENTRICLEANERS",1,1,1,1,1,1,""],[10,"MAP-068-5S-304L-400","BOMBAS","036-BCM-005","1o ESTÁGIO CENTRICLEANERS",1,1,1,1,1,1,""],[10,"MAP-068-5S-304L-400","EQUIPAMENTOS","035-SCM-001","Bateria de Separadores Alta Consistência - IDH600-150 (1º estagio Protector System)",1,4,4,4,4,4,""],[10,"MAP-068-5S-304L-400","EQUIPAMENTOS","035-SCM-002","Separador de Alta Consistência IDH300-80 (2º estagio Protector System)",1,1,1,1,1,1,""],[10,"MAP-081-5S-304L-250","EQUIPAMENTOS","036-DPV-004","IntegraScreen IS12/450 (Fracionador)",1,1,1,1,1,1,""],[10,"MAP-082-5S-304L-300","BOMBAS","036-BCM-009","1o ESTÁGIO DEPURAÇÃO FINA",1,1,1,1,1,1,""],[10,"MAP-082-5S-304L-300","EQUIPAMENTOS","036-DPV-005","IntegraScreen IS10/300 (1º estágio depuração fina)",1,1,1,1,1,1,""],[10,"MAP-088-5S-304L-200","BOMBAS","036-BCM-010","2o ESTÁGIO DEPURAÇÃO FINA",1,1,1,1,1,1,""],[10,"MAP-088-5S-304L-200","EQUIPAMENTOS","036-DPV-006","IntegraScreen IS06/130 (2º estágio depuração fina)",1,1,1,1,1,1,""],[10,"MAP-093-5S-304L-150","BOMBAS","036-BCM-011","3o ESTÁGIO DEPURAÇÃO FINA",1,1,1,1,1,1,""],[10,"MAP-093-5S-304L-150","EQUIPAMENTOS","036-DPV-007","IntegraScreen IS05/80 (3º estágio depuração fina)",1,1,1,1,1,1,""],[10,"MAP-099-5S-304L-150","BOMBAS","036-BCM-012","4o ESTÁGIO DEPURAÇÃO FINA",1,1,1,1,1,1,""],[10,"MAP-099-5S-304L-150","EQUIPAMENTOS","036-DPV-008","IntegraScreen IS04/40 (4º estágio depuração fina)",1,1,1,1,1,1,""],[10,"ARB-043-5S-304L-200","EQUIPAMENTOS","036-EGM-001","InfiltraDiscfilter IDF370x8/10 HiCon - Fibra Longa",1,1,1,1,1,1,""],[10,"MAP-063-5S-304L-350","LINHA DE TUBULAÇÃO","MAP-063-5S-304L-350","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"TRA-243-5S-304L-500","LINHA DE TUBULAÇÃO","TRA-243-5S-304L-500","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"DTA-244-5S-304L-150","LINHA DE TUBULAÇÃO","DTA-244-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"DTA-083-5S-304L-100","LINHA DE TUBULAÇÃO","DTA-083-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-068-5S-304L-400","LINHA DE TUBULAÇÃO","MAP-068-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-070-5S-304L-200","LINHA DE TUBULAÇÃO","RPE-070-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ARB-167-5S-304L-100","LINHA DE TUBULAÇÃO","ARB-167-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-064-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-064-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-069-5S-304L-400","LINHA DE TUBULAÇÃO","MAP-069-5S-304L-400","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"DTA-111-5S-304L-50","LINHA DE TUBULAÇÃO","DTA-111-5S-304L-50","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-085-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-085-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-081-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-081-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-082-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-082-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-087-5S-304L-150","LINHA DE TUBULAÇÃO","RPE-087-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-084-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-084-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-088-5S-304L-200","LINHA DE TUBULAÇÃO","MAP-088-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-090-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-090-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-086-5S-304L-200","LINHA DE TUBULAÇÃO","MAP-086-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-093-5S-304L-150","LINHA DE TUBULAÇÃO","MAP-093-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-097-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-097-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-095-5S-304L-200","LINHA DE TUBULAÇÃO","MAP-095-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-099-5S-304L-150","LINHA DE TUBULAÇÃO","MAP-099-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-036-5S-304L-80","LINHA DE TUBULAÇÃO","MAP-036-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-101-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-101-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-102-5S-304L-80","LINHA DE TUBULAÇÃO","RPE-102-5S-304L-80","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"RPE-338-5S-304L-100","LINHA DE TUBULAÇÃO","RPE-338-5S-304L-100","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ARB-043-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-043-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"MAP-106-5S-304L-600","LINHA DE TUBULAÇÃO","MAP-106-5S-304L-600","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ASC-004-5S-304L-150","LINHA DE TUBULAÇÃO","ASC-004-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ASC-007-10S-304L-40","LINHA DE TUBULAÇÃO","ASC-007-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ACL-005-5S-304L-250","LINHA DE TUBULAÇÃO","ACL-005-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ACL--008-10S-304L-40","LINHA DE TUBULAÇÃO","ACL--008-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ARB-006-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-006-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[10,"ARB-035-10S-304L-40","LINHA DE TUBULAÇÃO","ARB-035-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"MAP-112-5S-304L-300","INSTRUMENTOS","036-PT-10B","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"MAP-112-5S-304L-300","INSTRUMENTOS","036-FT-019","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"MAP-112-5S-304L-300","INSTRUMENTOS","036-FV-019","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"MAP-112-5S-304L-300","INSTRUMENTOS","036-CT-004","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"MAP-112-5S-304L-300","INSTRUMENTOS","036-LT-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"ASC-137-5S-304L-150","INSTRUMENTOS","036-PI-11","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"ACL-138-5S-304L-250","INSTRUMENTOS","036-PI-10","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[11,"MAP-112-5S-304L-300","VALVULA MANUAL","036-VEF-191","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"MAP-112-5S-304L-300","VALVULA MANUAL","036-VEF-235","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"MAP-113-5S-304L-600","VALVULA MANUAL","036-VEF-259","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ASC-137-5S-304L-150","VALVULA MANUAL","036-VEF-244","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ASC-140-10S-304L-40","VALVULA MANUAL","036-VEF-248","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ASC-140-10S-304L-40","VALVULA MANUAL","036-VEF-249","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ACL-138-5S-304L-250","VALVULA MANUAL","036-VEF-243","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ACL-141-10S-304L-40","VALVULA MANUAL","036-VEF-246","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ACL-141-10S-304L-40","VALVULA MANUAL","036-VEF-247","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ARB-142-10S-304L-40","VALVULA MANUAL","036-VEF-245","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"ARB-163-5S-304L-200","VALVULA MANUAL","036-VGC-242","VALVULA MANUAL",1,4,4,4,4,4,""],[11,"MAP-112-5S-304L-300","EQUIPAMENTOS","036-EGM-002","InfiltraDiscfilter IDF370x9/10 HiCon - Fibra Curta",1,1,1,1,1,1,""],[11,"MAP-112-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-112-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"MAP-113-5S-304L-600","LINHA DE TUBULAÇÃO","MAP-113-5S-304L-600","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ASC-137-5S-304L-150","LINHA DE TUBULAÇÃO","ASC-137-5S-304L-150","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ASC-140-10S-304L-40","LINHA DE TUBULAÇÃO","ASC-140-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ACL-138-5S-304L-250","LINHA DE TUBULAÇÃO","ACL-138-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ACL-141-10S-304L-40","LINHA DE TUBULAÇÃO","ACL-141-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ARB-139-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-139-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ARB-142-10S-304L-40","LINHA DE TUBULAÇÃO","ARB-142-10S-304L-40","TUBULAÇÃO",1,4,4,4,4,4,""],[11,"ARB-163-5S-304L-200","LINHA DE TUBULAÇÃO","ARB-163-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[12,"TRA-107-5S-304L-300","INSTRUMENTOS","036-LSH-016","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[12,"TRA-107-5S-304L-300","INSTRUMENTOS","036-LT-013","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[12,"MAP-109-5S-304L-350","INSTRUMENTOS","036-CT-006","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[12,"MAP-110-5S-304L-300","INSTRUMENTOS","036-PT-020","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[12,"MAP-164-5S-304L-250","INSTRUMENTOS","036-HCV-036","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[12,"MAP-109-5S-304L-350","VÁLVULA CONTROLE / ON-OFF","036-HV-073","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[12,"TRA-107-5S-304L-300","VALVULA MANUAL","036-VGC-251","VALVULA MANUAL",1,4,4,4,4,4,""],[12,"DTA-108-5S-304L-200","VALVULA MANUAL","036-VGC-252","VALVULA MANUAL",1,4,4,4,4,4,""],[12,"MAP-110-5S-304L-300","VALVULA MANUAL","036-VGC-254","VALVULA MANUAL",1,4,4,4,4,4,""],[12,"MAP-110-5S-304L-300","VALVULA MANUAL","036-VTA-255","VALVULA MANUAL",1,4,4,4,4,4,""],[12,"AFF-303-10S-304L-15","VALVULA MANUAL","036-VEF-368","VALVULA MANUAL",1,4,4,4,4,4,""],[12,"TRA-107-5S-304L-300","TANQUES / TORRES","036-TRM-001","Torre de Fibra Longa 500m³",1,4,4,4,4,4,""],[12,"TRA-107-5S-304L-300","AGITADORES","036-AGM-001","Agitador - Torre de Fibra Longa 500m³",1,1,1,1,1,1,""],[12,"MAP-109-5S-304L-350","BOMBAS","036-BCM-015","FIBRA LONGA PARA MP1",1,1,1,1,1,1,""],[12,"TRA-107-5S-304L-300","LINHA DE TUBULAÇÃO","TRA-107-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[12,"DTA-108-5S-304L-200","LINHA DE TUBULAÇÃO","DTA-108-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[12,"MAP-109-5S-304L-350","LINHA DE TUBULAÇÃO","MAP-109-5S-304L-350","TUBULAÇÃO",1,4,4,4,4,4,""],[12,"MAP-110-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-110-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[12,"AFF-303-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-303-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[12,"MAP-164-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-164-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""],[13,"TRA-114-5S-304L-300","INSTRUMENTOS","036-LSH-015","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[13,"TRA-114-5S-304L-300","INSTRUMENTOS","036-LT-012","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[13,"MAP-116-5S-304L-350","INSTRUMENTOS","036-CT-010","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[13,"MAP-117-5S-304L-300","INSTRUMENTOS","036-FT-038","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[13,"MAP-105-5S-304L-250","INSTRUMENTOS","036-HCV-035","INSTRUMENTAÇÃO",1,1,1,1,4,4,""],[13,"MAP-116-5S-304L-350","VÁLVULA CONTROLE / ON-OFF","036-HV-072","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[13,"MAP-117-5S-304L-300","VÁLVULA CONTROLE / ON-OFF","036-VTA-264","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[13,"AFF-304-10S-304L-15","VÁLVULA CONTROLE / ON-OFF","035-VEF-369","VALVULA AUTOMÁTICA",1,1,1,1,4,4,""],[13,"TRA-114-5S-304L-300","VALVULA MANUAL","036-VGC-260","VALVULA MANUAL",1,4,4,4,4,4,""],[13,"DTA-115-5S-304L-200","VALVULA MANUAL","036-VGC-261","VALVULA MANUAL",1,4,4,4,4,4,""],[13,"MAP-117-5S-304L-300","VALVULA MANUAL","036-VGC-263","VALVULA MANUAL",1,4,4,4,4,4,""],[13,"TRA-114-5S-304L-300","TANQUES / TORRES","036-TRM-002","Torre de Fibra Curta 500m³",1,4,4,4,4,4,""],[13,"TRA-114-5S-304L-300","AGITADORES","036-AGM-002","Agitador - Torre de Fibra Curta 500m³",1,1,1,1,1,1,""],[13,"MAP-116-5S-304L-350","BOMBAS","036-BCM-014","FIBRA CURTA PARA MP1",1,1,1,1,1,1,""],[13,"TRA-114-5S-304L-300","LINHA DE TUBULAÇÃO","TRA-114-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[13,"DTA-115-5S-304L-200","LINHA DE TUBULAÇÃO","DTA-115-5S-304L-200","TUBULAÇÃO",1,4,4,4,4,4,""],[13,"MAP-116-5S-304L-350","LINHA DE TUBULAÇÃO","MAP-116-5S-304L-350","TUBULAÇÃO",1,4,4,4,4,4,""],[13,"MAP-117-5S-304L-300","LINHA DE TUBULAÇÃO","MAP-117-5S-304L-300","TUBULAÇÃO",1,4,4,4,4,4,""],[13,"AFF-304-10S-304L-15","LINHA DE TUBULAÇÃO","AFF-304-10S-304L-15","TUBULAÇÃO",1,4,4,4,4,4,""],[13,"MAP-105-5S-304L-250","LINHA DE TUBULAÇÃO","MAP-105-5S-304L-250","TUBULAÇÃO",1,4,4,4,4,4,""]]};
+
+// Mapas de decodificação
+const STATUS_DEC = {0:"",1:"Pendente",2:"Em Andamento",3:"Concluído",4:"N/A",5:"SIM",6:"NÃO"};
+const STATUS_OPCOES_MONTAGEM = [1,2,3,4]; // Pendente, Em Andamento, Concluído, N/A
+
+// Estrutura: cada item é um array
+// [etapa_num, linha, tipo, tag, descricao, mec, ele, ins, dcs, giro, lub, obs]
+const IDX = {ETAPA:0, LINHA:1, TIPO:2, TAG:3, DESC:4, MEC:5, ELE:6, INS:7, DCS:8, GIRO:9, LUB:10, OBS:11};
+
+const STORAGE_KEY = "montagem eletromecânica_cacador_adami_occ3";
+
+// Aplicar overrides do localStorage
+function loadOverrides(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch{return {}}
+}
+function saveOverrides(o){localStorage.setItem(STORAGE_KEY, JSON.stringify(o))}
+
+let overrides = loadOverrides();
+let itens = RAW_DATA.itens.map((row,i)=>{
+  const o = overrides[i];
+  if(o){
+    const c = row.slice();
+    if(o.mec!==undefined) c[IDX.MEC]=o.mec;
+    if(o.ele!==undefined) c[IDX.ELE]=o.ele;
+    if(o.ins!==undefined) c[IDX.INS]=o.ins;
+    if(o.dcs!==undefined) c[IDX.DCS]=o.dcs;
+    if(o.giro!==undefined) c[IDX.GIRO]=o.giro;
+    if(o.lub!==undefined) c[IDX.LUB]=o.lub;
+    if(o.obs!==undefined) c[IDX.OBS]=o.obs;
+    return c;
+  }
+  return row;
+});
+
+// ============ HELPERS ============
+function isLiberado(it){
+  // Considera todas as disciplinas aplicáveis = Concluído (3) ou N/A (4)
+  const cols = [IDX.MEC, IDX.ELE, IDX.INS, IDX.DCS, IDX.GIRO, IDX.LUB];
+  let hasOne = false;
+  for(const c of cols){
+    const v = it[c];
+    if(v===0) continue;
+    if(v===4) continue; // N/A
+    if(v===3){hasOne=true; continue}
+    return false; // tem algo Pendente ou Em Andamento
+  }
+  return hasOne; // precisa ter pelo menos uma disciplina concluída
+}
+function isAndamento(it){
+  const cols = [IDX.MEC, IDX.ELE, IDX.INS, IDX.DCS, IDX.GIRO, IDX.LUB];
+  for(const c of cols){
+    if(it[c]===2) return true; // Em Andamento
+    if(it[c]===3) return true; // Algum concluído mas não tudo
+  }
+  return false;
+}
+function hasImpeditivo(it){
+  return it[IDX.OBS] && String(it[IDX.OBS]).trim().length>0;
+}
+
+function calcStats(){
+  let total = itens.length;
+  let liberados = 0, andamento = 0, impeditivos = 0;
+  for(const it of itens){
+    if(isLiberado(it)) liberados++;
+    else if(isAndamento(it)) andamento++;
+    if(hasImpeditivo(it)) impeditivos++;
+  }
+  const pendentes = total - liberados - andamento;
+  const pct = total>0 ? (liberados/total*100) : 0;
+  return {total, liberados, andamento, pendentes, impeditivos, pct};
+}
+
+function calcStatsByEtapa(){
+  const map = {};
+  for(const it of itens){
+    const e = it[IDX.ETAPA];
+    if(!map[e]) map[e]={total:0,liberados:0,andamento:0,pendentes:0,impeditivos:0};
+    map[e].total++;
+    if(isLiberado(it)) map[e].liberados++;
+    else if(isAndamento(it)) map[e].andamento++;
+    if(hasImpeditivo(it)) map[e].impeditivos++;
+  }
+  for(const k in map){
+    map[k].pendentes = map[k].total - map[k].liberados - map[k].andamento;
+    map[k].pct = map[k].total>0 ? (map[k].liberados/map[k].total*100) : 0;
+  }
+  return map;
+}
+
+function calcStatsByTipo(){
+  const map = {};
+  for(const it of itens){
+    const t = it[IDX.TIPO] || "Outros";
+    if(!map[t]) map[t]={total:0,liberados:0,andamento:0,pendentes:0};
+    map[t].total++;
+    if(isLiberado(it)) map[t].liberados++;
+    else if(isAndamento(it)) map[t].andamento++;
+  }
+  for(const k in map) map[k].pendentes = map[k].total - map[k].liberados - map[k].andamento;
+  return map;
+}
+
+function calcStatsByDisciplina(){
+  // Conta itens onde a disciplina é aplicável (não N/A)
+  const disc = [
+    {nome:"Mecânica", col:IDX.MEC},
+    {nome:"Elétrica", col:IDX.ELE},
+    {nome:"Instrumentação", col:IDX.INS},
+    {nome:"Teste DCS", col:IDX.DCS},
+    {nome:"Giro Motor", col:IDX.GIRO},
+    {nome:"Lubrificação", col:IDX.LUB},
+  ];
+  const result = [];
+  for(const d of disc){
+    let aplic=0, concl=0, and=0, pend=0;
+    for(const it of itens){
+      const v = it[d.col];
+      if(v===0 || v===4) continue; // vazio ou N/A
+      aplic++;
+      if(v===3) concl++;
+      else if(v===2) and++;
+      else if(v===1) pend++;
+    }
+    result.push({nome:d.nome, aplic, concl, and, pend});
+  }
+  return result;
+}
+
+// ============ RENDER KPIs ============
+function renderKPIs(){
+  const s = calcStats();
+  const grid = document.getElementById("kpiGrid");
+  grid.innerHTML = `
+    <div class="kpi info">
+      <div class="kpi-label"><span class="dot"></span>Total de Itens</div>
+      <div class="kpi-value">${s.total.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">unidades cadastradas</div>
+    </div>
+    <div class="kpi success">
+      <div class="kpi-label"><span class="dot"></span>Liberados</div>
+      <div class="kpi-value">${s.liberados.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">${(s.liberados/s.total*100).toFixed(1)}% do total</div>
+    </div>
+    <div class="kpi warning">
+      <div class="kpi-label"><span class="dot"></span>Em Andamento</div>
+      <div class="kpi-value">${s.andamento.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">${(s.andamento/s.total*100).toFixed(1)}% do total</div>
+    </div>
+    <div class="kpi danger">
+      <div class="kpi-label"><span class="dot"></span>Pendentes</div>
+      <div class="kpi-value">${s.pendentes.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">${(s.pendentes/s.total*100).toFixed(1)}% do total</div>
+    </div>
+    <div class="kpi danger">
+      <div class="kpi-label"><span class="dot"></span>Com Impeditivos</div>
+      <div class="kpi-value">${s.impeditivos.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">bloqueios reportados</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label"><span class="dot"></span>% Concluído</div>
+      <div class="kpi-value">${s.pct.toFixed(1)}<span style="font-size:18px;color:var(--text-mute)">%</span></div>
+      <div class="kpi-progress"><div class="kpi-progress-bar" style="width:${s.pct}%;background:linear-gradient(90deg,var(--teal) 0%,var(--success) 100%)"></div></div>
+    </div>
+  `;
+}
+
+// ============ RENDER STAGES TABLE ============
+function renderStages(){
+  const map = calcStatsByEtapa();
+  const tbody = document.querySelector("#stagesTable tbody");
+  tbody.innerHTML = "";
+  const etapas = Object.keys(map).map(Number).sort((a,b)=>a-b);
+  for(const e of etapas){
+    const stat = map[e];
+    const key = `ETAPA ${String(e).padStart(2,'0')}`;
+    const desc = RAW_DATA.etapas[key] || "—";
+    const pct = stat.pct;
+    let statusTxt, statusCls;
+    if(stat.liberados===0 && stat.andamento===0){statusTxt="Não Iniciada"; statusCls="status-na"}
+    else if(stat.liberados===stat.total){statusTxt="Concluída"; statusCls="status-ok"}
+    else if(stat.andamento>0 || stat.liberados>0){statusTxt="Em Andamento"; statusCls="status-and"}
+    else{statusTxt="Pendente"; statusCls="status-pend"}
+    let pctCls = "";
+    if(pct<30) pctCls="low"; else if(pct<70) pctCls="mid";
+    tbody.innerHTML += `
+      <tr>
+        <td><strong class="mono">${key}</strong></td>
+        <td>${desc}</td>
+        <td class="num">${stat.total}</td>
+        <td class="num" style="color:var(--success)">${stat.liberados}</td>
+        <td class="num" style="color:var(--danger)">${stat.pendentes}</td>
+        <td class="num" style="color:var(--warning)">${stat.impeditivos}</td>
+        <td>
+          <div class="progress-bar-cell">
+            <div class="progress-bar"><div class="progress-bar-fill ${pctCls}" style="width:${pct}%"></div></div>
+            <span class="progress-pct">${pct.toFixed(1)}%</span>
+          </div>
+        </td>
+        <td><span class="status-pill ${statusCls}">${statusTxt}</span></td>
+      </tr>
+    `;
+  }
+}
+
+// ============ CHARTS ============
+let chartEtapas, chartDonut, chartTipos, chartDisc;
+
+const COLORS = {
+  ok: "#22c55e", okLight: "rgba(34,197,94,.85)",
+  and: "#f59e0b", andLight: "rgba(245,158,11,.85)",
+  pend: "#ef4444", pendLight: "rgba(239,68,68,.85)",
+  imp: "#a855f7", impLight: "rgba(168,85,247,.85)",
+  grid: "#22303a", text: "#9aacbb"
+};
+
+Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+Chart.defaults.color = COLORS.text;
+Chart.defaults.font.size = 11;
+
+function renderCharts(){
+  const stats = calcStats();
+
+  // 1. Por Etapa - empilhado
+  const byEt = calcStatsByEtapa();
+  const etapaKeys = Object.keys(byEt).map(Number).sort((a,b)=>a-b);
+  const labels = etapaKeys.map(e => "E"+String(e).padStart(2,'0'));
+  const liberadosData = etapaKeys.map(e => byEt[e].liberados);
+  const andamentoData = etapaKeys.map(e => byEt[e].andamento);
+  const pendenteData = etapaKeys.map(e => byEt[e].pendentes);
+
+  if(chartEtapas) chartEtapas.destroy();
+  chartEtapas = new Chart(document.getElementById("chartEtapas"), {
+    type:"bar",
+    data:{
+      labels,
+      datasets:[
+        {label:"Liberados", data:liberadosData, backgroundColor:COLORS.okLight, borderColor:COLORS.ok, borderWidth:1, borderRadius:3},
+        {label:"Em Andamento", data:andamentoData, backgroundColor:COLORS.andLight, borderColor:COLORS.and, borderWidth:1, borderRadius:3},
+        {label:"Pendentes", data:pendenteData, backgroundColor:COLORS.pendLight, borderColor:COLORS.pend, borderWidth:1, borderRadius:3}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:"bottom", labels:{padding:14, usePointStyle:true, pointStyle:"rectRounded"}},
+        tooltip:{
+          callbacks:{
+            title:(items)=>{
+              const i = items[0].dataIndex;
+              const e = etapaKeys[i];
+              return `ETAPA ${String(e).padStart(2,'0')}`;
+            },
+            afterTitle:(items)=>{
+              const i = items[0].dataIndex;
+              const e = etapaKeys[i];
+              const key = `ETAPA ${String(e).padStart(2,'0')}`;
+              return RAW_DATA.etapas[key] || "";
+            }
+          }
+        }
+      },
+      scales:{
+        x:{stacked:true, grid:{display:false}, ticks:{font:{family:"'IBM Plex Mono', monospace", size:10}}},
+        y:{stacked:true, grid:{color:COLORS.grid}, beginAtZero:true}
+      }
+    }
+  });
+
+  // 2. Donut
+  if(chartDonut) chartDonut.destroy();
+  chartDonut = new Chart(document.getElementById("chartDonut"), {
+    type:"doughnut",
+    data:{
+      labels:["Liberados","Em Andamento","Pendentes","Com Impeditivo"],
+      datasets:[{
+        data:[stats.liberados, stats.andamento, stats.pendentes, stats.impeditivos],
+        backgroundColor:[COLORS.ok, COLORS.and, COLORS.pend, COLORS.imp],
+        borderColor:"#11181e", borderWidth:3, hoverOffset:8
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:"65%",
+      plugins:{
+        legend:{position:"bottom", labels:{padding:14, usePointStyle:true, pointStyle:"circle"}},
+        tooltip:{
+          callbacks:{
+            label:(ctx)=>{
+              const v = ctx.parsed;
+              const total = stats.total;
+              const pct = (v/total*100).toFixed(1);
+              return ` ${ctx.label}: ${v} (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // 3. Por Tipo
+  const byTipo = calcStatsByTipo();
+  const tipoEntries = Object.entries(byTipo).sort((a,b)=>b[1].total-a[1].total);
+  const tipoLabels = tipoEntries.map(([k])=>k);
+  const tipoLib = tipoEntries.map(([_,v])=>v.liberados);
+  const tipoAnd = tipoEntries.map(([_,v])=>v.andamento);
+  const tipoPend = tipoEntries.map(([_,v])=>v.pendentes);
+
+  if(chartTipos) chartTipos.destroy();
+  chartTipos = new Chart(document.getElementById("chartTipos"), {
+    type:"bar",
+    data:{
+      labels: tipoLabels,
+      datasets:[
+        {label:"Liberados", data:tipoLib, backgroundColor:COLORS.okLight, borderColor:COLORS.ok, borderWidth:1, borderRadius:3},
+        {label:"Em Andamento", data:tipoAnd, backgroundColor:COLORS.andLight, borderColor:COLORS.and, borderWidth:1, borderRadius:3},
+        {label:"Pendentes", data:tipoPend, backgroundColor:COLORS.pendLight, borderColor:COLORS.pend, borderWidth:1, borderRadius:3}
+      ]
+    },
+    options:{
+      indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom", labels:{padding:12, usePointStyle:true, pointStyle:"rectRounded"}}},
+      scales:{
+        x:{stacked:true, grid:{color:COLORS.grid}, beginAtZero:true},
+        y:{stacked:true, grid:{display:false}, ticks:{font:{size:10.5}}}
+      }
+    }
+  });
+
+  // 4. Por Disciplina
+  const byDisc = calcStatsByDisciplina();
+  if(chartDisc) chartDisc.destroy();
+  chartDisc = new Chart(document.getElementById("chartDisc"), {
+    type:"bar",
+    data:{
+      labels: byDisc.map(d=>d.nome),
+      datasets:[
+        {label:"Concluído", data:byDisc.map(d=>d.concl), backgroundColor:COLORS.okLight, borderColor:COLORS.ok, borderWidth:1, borderRadius:3},
+        {label:"Em Andamento", data:byDisc.map(d=>d.and), backgroundColor:COLORS.andLight, borderColor:COLORS.and, borderWidth:1, borderRadius:3},
+        {label:"Pendente", data:byDisc.map(d=>d.pend), backgroundColor:COLORS.pendLight, borderColor:COLORS.pend, borderWidth:1, borderRadius:3}
+      ]
+    },
+    options:{
+      indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:"bottom", labels:{padding:12, usePointStyle:true, pointStyle:"rectRounded"}},
+        tooltip:{
+          callbacks:{
+            afterLabel:(ctx)=>{
+              const d = byDisc[ctx.dataIndex];
+              return `  Total aplicável: ${d.aplic}`;
+            }
+          }
+        }
+      },
+      scales:{
+        x:{stacked:true, grid:{color:COLORS.grid}, beginAtZero:true},
+        y:{stacked:true, grid:{display:false}}
+      }
+    }
+  });
+}
+
+// ============ FILTROS E TABELA ============
+const PAGE_SIZE = 50;
+let currentPage = 1;
+let filteredIdx = [];
+
+function populateFilters(){
+  const fEtapa = document.getElementById("fEtapa");
+  const fTipo = document.getElementById("fTipo");
+  const etapasSet = new Set();
+  const tiposSet = new Set();
+  for(const it of itens){
+    etapasSet.add(it[IDX.ETAPA]);
+    if(it[IDX.TIPO]) tiposSet.add(it[IDX.TIPO]);
+  }
+  const etapasArr = [...etapasSet].sort((a,b)=>a-b);
+  for(const e of etapasArr){
+    const key = `ETAPA ${String(e).padStart(2,'0')}`;
+    const desc = RAW_DATA.etapas[key] || "";
+    const opt = document.createElement("option");
+    opt.value = e; opt.textContent = `${key} — ${desc.substring(0,40)}${desc.length>40?'…':''}`;
+    fEtapa.appendChild(opt);
+  }
+  const tiposArr = [...tiposSet].sort();
+  for(const t of tiposArr){
+    const opt = document.createElement("option");
+    opt.value = t; opt.textContent = t;
+    fTipo.appendChild(opt);
+  }
+}
+
+function applyFilters(){
+  const fE = document.getElementById("fEtapa").value;
+  const fT = document.getElementById("fTipo").value;
+  const fS = document.getElementById("fStatus").value;
+  const fQ = document.getElementById("fSearch").value.trim().toLowerCase();
+  filteredIdx = [];
+  for(let i=0;i<itens.length;i++){
+    const it = itens[i];
+    if(fE && String(it[IDX.ETAPA])!==fE) continue;
+    if(fT && it[IDX.TIPO]!==fT) continue;
+    if(fS){
+      const lib = isLiberado(it);
+      const and = isAndamento(it);
+      const imp = hasImpeditivo(it);
+      if(fS==="liberado" && !lib) continue;
+      if(fS==="pendente" && (lib||and)) continue;
+      if(fS==="andamento" && !and) continue;
+      if(fS==="impeditivo" && !imp) continue;
+    }
+    if(fQ){
+      const blob = (it[IDX.TAG]+" "+it[IDX.LINHA]+" "+it[IDX.DESC]+" "+it[IDX.TIPO]).toLowerCase();
+      if(!blob.includes(fQ)) continue;
+    }
+    filteredIdx.push(i);
+  }
+  currentPage = 1;
+  document.getElementById("countShow").textContent = filteredIdx.length.toLocaleString('pt-BR');
+  document.getElementById("countTotal").textContent = itens.length.toLocaleString('pt-BR');
+  renderTable();
+}
+
+function statusClass(v){
+  if(v===1) return "s-pend";
+  if(v===2) return "s-and";
+  if(v===3) return "s-ok";
+  if(v===4) return "s-na";
+  return "";
+}
+
+function renderTable(){
+  const tbody = document.getElementById("dataTbody");
+  const start = (currentPage-1)*PAGE_SIZE;
+  const end = Math.min(start+PAGE_SIZE, filteredIdx.length);
+  let html = "";
+  for(let k=start;k<end;k++){
+    const i = filteredIdx[k];
+    const it = itens[i];
+    const lib = isLiberado(it);
+    const imp = hasImpeditivo(it);
+    let rowCls = "";
+    if(imp) rowCls="row-impeditivo";
+    else if(lib) rowCls="row-liberado";
+    html += `<tr class="${rowCls}" data-idx="${i}">
+      <td><span class="etapa-badge">E${String(it[IDX.ETAPA]).padStart(2,'0')}</span></td>
+      <td class="linha-cell">${escapeHtml(it[IDX.LINHA])}</td>
+      <td>${escapeHtml(it[IDX.TIPO])}</td>
+      <td class="tag-cell">${escapeHtml(it[IDX.TAG])}</td>
+      <td>${escapeHtml(it[IDX.DESC])}</td>
+      ${renderSelect(i, "mec", IDX.MEC)}
+      ${renderSelect(i, "ele", IDX.ELE)}
+      ${renderSelect(i, "ins", IDX.INS)}
+      ${renderSelect(i, "dcs", IDX.DCS)}
+      ${renderSelect(i, "giro", IDX.GIRO)}
+      ${renderSelect(i, "lub", IDX.LUB)}
+      <td>${lib?'<span class="status-pill status-ok">SIM</span>':'<span class="status-pill status-pend">NÃO</span>'}</td>
+      <td><input class="obs" type="text" data-idx="${i}" data-field="obs" value="${escapeHtml(it[IDX.OBS])}" placeholder="—"></td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+  renderPagination();
+}
+
+function renderSelect(i, field, col){
+  const v = itens[i][col];
+  if(v===0) return `<td>—</td>`;
+  const cls = statusClass(v);
+  let opts = "";
+  for(const o of STATUS_OPCOES_MONTAGEM){
+    opts += `<option value="${o}" ${v===o?'selected':''}>${STATUS_DEC[o]}</option>`;
+  }
+  return `<td><select class="${cls}" data-idx="${i}" data-field="${field}" data-col="${col}">${opts}</select></td>`;
+}
+
+function renderPagination(){
+  const totalPages = Math.max(1, Math.ceil(filteredIdx.length/PAGE_SIZE));
+  const cont = document.getElementById("pagination");
+  let html = `<button onclick="goPage(1)" ${currentPage===1?'disabled':''}>« Início</button>`;
+  html += `<button onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Anterior</button>`;
+  // Janela de páginas
+  let start = Math.max(1, currentPage-2);
+  let end = Math.min(totalPages, currentPage+2);
+  if(start>1) html += `<button onclick="goPage(1)">1</button>`;
+  if(start>2) html += `<span style="color:var(--text-mute);padding:0 4px">…</span>`;
+  for(let p=start;p<=end;p++){
+    html += `<button onclick="goPage(${p})" class="${p===currentPage?'active':''}">${p}</button>`;
+  }
+  if(end<totalPages-1) html += `<span style="color:var(--text-mute);padding:0 4px">…</span>`;
+  if(end<totalPages) html += `<button onclick="goPage(${totalPages})">${totalPages}</button>`;
+  html += `<button onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Próxima ›</button>`;
+  html += `<button onclick="goPage(${totalPages})" ${currentPage===totalPages?'disabled':''}>Fim »</button>`;
+  html += `<div class="page-info">Página ${currentPage} de ${totalPages} · ${PAGE_SIZE} itens/pág.</div>`;
+  cont.innerHTML = html;
+}
+window.goPage = function(p){
+  const totalPages = Math.max(1, Math.ceil(filteredIdx.length/PAGE_SIZE));
+  if(p<1||p>totalPages) return;
+  currentPage = p;
+  renderTable();
+  document.querySelector(".table-scroll").scrollTo({top:0});
+};
+
+function escapeHtml(s){
+  if(s==null) return "";
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+}
+
+// ============ EDIT HANDLERS ============
+document.getElementById("dataTbody").addEventListener("change", e=>{
+  const t = e.target;
+  if(t.tagName!=="SELECT") return;
+  const i = +t.dataset.idx;
+  const col = +t.dataset.col;
+  const field = t.dataset.field;
+  const newVal = +t.value;
+  itens[i][col] = newVal;
+  if(!overrides[i]) overrides[i]={};
+  overrides[i][field] = newVal;
+  saveOverrides(overrides);
+  t.className = statusClass(newVal);
+  // Atualizar linha: liberado/impeditivo
+  const tr = t.closest("tr");
+  const it = itens[i];
+  const lib = isLiberado(it);
+  const imp = hasImpeditivo(it);
+  tr.classList.remove("row-liberado","row-impeditivo");
+  if(imp) tr.classList.add("row-impeditivo");
+  else if(lib) tr.classList.add("row-liberado");
+  // Atualizar célula "Liberado"
+  const cellLib = tr.children[11];
+  cellLib.innerHTML = lib?'<span class="status-pill status-ok">SIM</span>':'<span class="status-pill status-pend">NÃO</span>';
+  // Atualizar KPIs e gráficos
+  scheduleUpdate();
+});
+
+document.getElementById("dataTbody").addEventListener("input", e=>{
+  const t = e.target;
+  if(t.tagName!=="INPUT") return;
+  const i = +t.dataset.idx;
+  itens[i][IDX.OBS] = t.value;
+  if(!overrides[i]) overrides[i]={};
+  overrides[i].obs = t.value;
+  saveOverrides(overrides);
+  const tr = t.closest("tr");
+  const it = itens[i];
+  const lib = isLiberado(it);
+  const imp = hasImpeditivo(it);
+  tr.classList.remove("row-liberado","row-impeditivo");
+  if(imp) tr.classList.add("row-impeditivo");
+  else if(lib) tr.classList.add("row-liberado");
+  scheduleUpdate();
+});
+
+let updateTimer = null;
+function scheduleUpdate(){
+  clearTimeout(updateTimer);
+  updateTimer = setTimeout(()=>{
+    renderKPIs();
+    renderStages();
+    renderCharts();
+    showToast("Alterações salvas automaticamente");
+  }, 400);
+}
+
+// ============ FILTROS ============
+["fEtapa","fTipo","fStatus","fSearch"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", applyFilters);
+  document.getElementById(id).addEventListener("change", applyFilters);
+});
+
+// ============ EXPORT EXCEL (FORMATADO) ============
+
+// Paleta do arquivo original
+const XLS_COLORS = {
+  primary:   "1F4E79",  // azul-marinho (cabeçalhos)
+  primaryLt: "D9E1F2",  // azul claro (linhas destacadas)
+  white:     "FFFFFF",
+  black:     "000000",
+  textGray:  "595959",
+  ok:        "C6EFCE",  // verde claro (liberado)
+  okText:    "006100",
+  nok:       "FFC7CE",  // vermelho claro (impeditivo)
+  nokText:   "9C0006",
+  warn:      "FFEB9C",  // amarelo (em andamento)
+  warnText:  "9C5700",
+  zebra:     "F2F2F2"   // cinza claro alternado
+};
+
+// Estilos reutilizáveis
+function styleTitle(){return{
+  font:{name:"Calibri",sz:16,bold:true,color:{rgb:XLS_COLORS.white}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.primary}},
+  alignment:{horizontal:"center",vertical:"center",wrapText:true}
+};}
+function styleSubtitle(){return{
+  font:{name:"Calibri",sz:10,italic:true,color:{rgb:XLS_COLORS.textGray}},
+  alignment:{horizontal:"center",vertical:"center"}
+};}
+function styleSectionHeader(){return{
+  font:{name:"Calibri",sz:13,bold:true,color:{rgb:XLS_COLORS.white}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.primary}},
+  alignment:{horizontal:"center",vertical:"center"},
+  border:thinBorder()
+};}
+function styleTableHeader(){return{
+  font:{name:"Calibri",sz:11,bold:true,color:{rgb:XLS_COLORS.white}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.primary}},
+  alignment:{horizontal:"center",vertical:"center",wrapText:true},
+  border:thinBorder()
+};}
+function styleKpiLabel(){return{
+  font:{name:"Calibri",sz:11,bold:true,color:{rgb:XLS_COLORS.white}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.primary}},
+  alignment:{horizontal:"center",vertical:"center",wrapText:true},
+  border:mediumBorder()
+};}
+function styleKpiValue(){return{
+  font:{name:"Calibri",sz:22,bold:true,color:{rgb:XLS_COLORS.primary}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.white}},
+  alignment:{horizontal:"center",vertical:"center"},
+  border:mediumBorder()
+};}
+function styleDataCell(align="left"){return{
+  font:{name:"Calibri",sz:10,color:{rgb:XLS_COLORS.black}},
+  alignment:{horizontal:align,vertical:"center",wrapText:true},
+  border:thinBorder()
+};}
+function styleDataCellAccent(align="center"){return{
+  font:{name:"Calibri",sz:10,bold:true,color:{rgb:XLS_COLORS.primary}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.primaryLt}},
+  alignment:{horizontal:align,vertical:"center",wrapText:true},
+  border:thinBorder()
+};}
+function styleNum(){return{
+  font:{name:"Calibri",sz:10,color:{rgb:XLS_COLORS.black}},
+  alignment:{horizontal:"right",vertical:"center"},
+  border:thinBorder(),
+  numFmt:"#,##0"
+};}
+function stylePct(){return{
+  font:{name:"Calibri",sz:10,bold:true,color:{rgb:XLS_COLORS.primary}},
+  alignment:{horizontal:"right",vertical:"center"},
+  border:thinBorder(),
+  numFmt:"0.0%"
+};}
+function styleStatusOk(){return{
+  font:{name:"Calibri",sz:10,bold:true,color:{rgb:XLS_COLORS.okText}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.ok}},
+  alignment:{horizontal:"center",vertical:"center"},
+  border:thinBorder()
+};}
+function styleStatusNok(){return{
+  font:{name:"Calibri",sz:10,bold:true,color:{rgb:XLS_COLORS.nokText}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.nok}},
+  alignment:{horizontal:"center",vertical:"center"},
+  border:thinBorder()
+};}
+function styleStatusWarn(){return{
+  font:{name:"Calibri",sz:10,bold:true,color:{rgb:XLS_COLORS.warnText}},
+  fill:{patternType:"solid",fgColor:{rgb:XLS_COLORS.warn}},
+  alignment:{horizontal:"center",vertical:"center"},
+  border:thinBorder()
+};}
+function styleStatusNeutral(){return{
+  font:{name:"Calibri",sz:10,color:{rgb:XLS_COLORS.textGray}},
+  alignment:{horizontal:"center",vertical:"center"},
+  border:thinBorder()
+};}
+function styleFooter(){return{
+  font:{name:"Calibri",sz:9,italic:true,color:{rgb:XLS_COLORS.textGray}},
+  alignment:{horizontal:"center",vertical:"center"}
+};}
+function thinBorder(){return{
+  top:{style:"thin",color:{rgb:"BFBFBF"}},
+  bottom:{style:"thin",color:{rgb:"BFBFBF"}},
+  left:{style:"thin",color:{rgb:"BFBFBF"}},
+  right:{style:"thin",color:{rgb:"BFBFBF"}}
+};}
+function mediumBorder(){return{
+  top:{style:"medium",color:{rgb:XLS_COLORS.primary}},
+  bottom:{style:"medium",color:{rgb:XLS_COLORS.primary}},
+  left:{style:"medium",color:{rgb:XLS_COLORS.primary}},
+  right:{style:"medium",color:{rgb:XLS_COLORS.primary}}
+};}
+
+// Coloração de status por valor (1=Pendente, 2=Em Andamento, 3=Concluído, 4=N/A)
+function styleByStatus(v){
+  if(v===3) return styleStatusOk();
+  if(v===2) return styleStatusWarn();
+  if(v===1) return styleStatusNok();
+  if(v===4) return styleStatusNeutral();
+  return styleDataCell("center");
+}
+
+// Helper: converter (linha, col) -> "A1"
+function cell(r,c){
+  let s = "";
+  c += 1;
+  while(c>0){ const m=(c-1)%26; s=String.fromCharCode(65+m)+s; c=Math.floor((c-1)/26); }
+  return s+(r+1);
+}
+
+// Helper: setar célula com valor e estilo
+function setCell(ws, r, c, value, style){
+  const ref = cell(r,c);
+  const t = (typeof value === "number") ? "n" : "s";
+  ws[ref] = {v:value, t, s:style};
+}
+
+function buildDashboardSheet(){
+  const stats = calcStats();
+  const byEt  = calcStatsByEtapa();
+  const byT   = calcStatsByTipo();
+  const byD   = calcStatsByDisciplina();
+  const etKeys = Object.keys(byEt).map(Number).sort((a,b)=>a-b);
+
+  const ws = {};
+  let r = 0;
+  const merges = [];
+  const rowHeights = [];
+
+  // ===== Linha 0: TÍTULO (mesclado A1:I1) =====
+  setCell(ws, r, 0, "DASHBOARD — Montagem eletromecânica Caçador-Adami OCC3 (1010968)", styleTitle());
+  for(let c=1;c<9;c++) setCell(ws, r, c, "", styleTitle());
+  merges.push({s:{r,c:0},e:{r,c:8}});
+  rowHeights[r] = 32;
+  r++;
+
+  // Linha 1: subtítulo
+  setCell(ws, r, 0, `Gerado em ${new Date().toLocaleString('pt-BR')} · Atualizado conforme última edição no Check-list`, styleSubtitle());
+  for(let c=1;c<9;c++) setCell(ws, r, c, "", styleSubtitle());
+  merges.push({s:{r,c:0},e:{r,c:8}});
+  rowHeights[r] = 18;
+  r++;
+
+  // Linha 2 vazia
+  r++;
+
+  // ===== KPIs (6 cards em duas linhas: label + valor) =====
+  // 3 cards por linha, cada um ocupando 3 colunas (A:C, D:F, G:I)
+  const kpis = [
+    {label:"Total de Itens",                  value:stats.total,       type:"num"},
+    {label:"Liberados p/ Comissionamento",    value:stats.liberados,   type:"num"},
+    {label:"Não Liberados",                   value:stats.pendentes,   type:"num"},
+    {label:"Em Andamento",                    value:stats.andamento,   type:"num"},
+    {label:"Com Impeditivos",                 value:stats.impeditivos, type:"num"},
+    {label:"% Concluído",                     value:stats.total>0?(stats.liberados/stats.total):0, type:"pct"}
+  ];
+  for(let row=0; row<2; row++){
+    for(let col=0; col<3; col++){
+      const k = kpis[row*3+col];
+      const cStart = col*3;
+      // Linha label
+      setCell(ws, r, cStart, k.label, styleKpiLabel());
+      for(let c=1;c<3;c++) setCell(ws, r, cStart+c, "", styleKpiLabel());
+      merges.push({s:{r,c:cStart},e:{r,c:cStart+2}});
+      // Linha valor (próxima)
+      const vStyle = styleKpiValue();
+      if(k.type==="pct") vStyle.numFmt = "0.0%";
+      else vStyle.numFmt = "#,##0";
+      setCell(ws, r+1, cStart, k.value, vStyle);
+      for(let c=1;c<3;c++) setCell(ws, r+1, cStart+c, "", vStyle);
+      merges.push({s:{r:r+1,c:cStart},e:{r:r+1,c:cStart+2}});
+    }
+    rowHeights[r] = 24;
+    rowHeights[r+1] = 38;
+    r += 2;
+  }
+  r++; // linha vazia
+
+  // ===== SEÇÃO: PROGRESSO POR ETAPA =====
+  setCell(ws, r, 0, "PROGRESSO POR ETAPA", styleSectionHeader());
+  for(let c=1;c<9;c++) setCell(ws, r, c, "", styleSectionHeader());
+  merges.push({s:{r,c:0},e:{r,c:8}});
+  rowHeights[r] = 26;
+  r++;
+
+  // Headers
+  const etHeaders = ["Etapa","Descrição","Total","Liberados","Em Andamento","Pendentes","Impeditivos","% Concluído","Status"];
+  etHeaders.forEach((h,i)=>setCell(ws, r, i, h, styleTableHeader()));
+  rowHeights[r] = 32;
+  r++;
+
+  // Linhas
+  for(const e of etKeys){
+    const s = byEt[e];
+    const key = `ETAPA ${String(e).padStart(2,'0')}`;
+    const desc = RAW_DATA.etapas[key] || "—";
+    let statusTxt, statusStyle;
+    if(s.liberados===0 && s.andamento===0){statusTxt="Não Iniciada"; statusStyle=styleStatusNok();}
+    else if(s.liberados===s.total){statusTxt="Concluída"; statusStyle=styleStatusOk();}
+    else{statusTxt="Em Andamento"; statusStyle=styleStatusWarn();}
+    setCell(ws, r, 0, key, styleDataCellAccent("center"));
+    setCell(ws, r, 1, desc, styleDataCell("left"));
+    setCell(ws, r, 2, s.total, styleNum());
+    setCell(ws, r, 3, s.liberados, styleNum());
+    setCell(ws, r, 4, s.andamento, styleNum());
+    setCell(ws, r, 5, s.pendentes, styleNum());
+    setCell(ws, r, 6, s.impeditivos, styleNum());
+    setCell(ws, r, 7, s.total>0?(s.liberados/s.total):0, stylePct());
+    setCell(ws, r, 8, statusTxt, statusStyle);
+    rowHeights[r] = 22;
+    r++;
+  }
+  r++; // espaço
+
+  // ===== SEÇÃO: PROGRESSO POR TIPO =====
+  setCell(ws, r, 0, "PROGRESSO POR TIPO DE ITEM", styleSectionHeader());
+  for(let c=1;c<9;c++) setCell(ws, r, c, "", styleSectionHeader());
+  merges.push({s:{r,c:0},e:{r,c:8}});
+  rowHeights[r] = 26;
+  r++;
+
+  const tHeaders = ["Tipo de Item","Total","Liberados","Em Andamento","Pendentes","% Concluído"];
+  tHeaders.forEach((h,i)=>setCell(ws, r, i, h, styleTableHeader()));
+  // Células vazias até col 8 para manter as bordas
+  for(let i=tHeaders.length; i<9; i++) setCell(ws, r, i, "", styleTableHeader());
+  rowHeights[r] = 28;
+  r++;
+
+  const tipoEntries = Object.entries(byT).sort((a,b)=>b[1].total-a[1].total);
+  for(const [tipo, s] of tipoEntries){
+    setCell(ws, r, 0, tipo, styleDataCellAccent("left"));
+    setCell(ws, r, 1, s.total, styleNum());
+    setCell(ws, r, 2, s.liberados, styleNum());
+    setCell(ws, r, 3, s.andamento, styleNum());
+    setCell(ws, r, 4, s.pendentes, styleNum());
+    setCell(ws, r, 5, s.total>0?(s.liberados/s.total):0, stylePct());
+    // Continuar bordas
+    for(let i=6;i<9;i++) setCell(ws, r, i, "", styleDataCell());
+    rowHeights[r] = 20;
+    r++;
+  }
+  r++;
+
+  // ===== SEÇÃO: PROGRESSO POR DISCIPLINA =====
+  setCell(ws, r, 0, "PROGRESSO POR DISCIPLINA DE MONTAGEM", styleSectionHeader());
+  for(let c=1;c<9;c++) setCell(ws, r, c, "", styleSectionHeader());
+  merges.push({s:{r,c:0},e:{r,c:8}});
+  rowHeights[r] = 26;
+  r++;
+
+  const dHeaders = ["Disciplina","Aplicáveis","Concluídos","Em Andamento","Pendentes","% Concluído"];
+  dHeaders.forEach((h,i)=>setCell(ws, r, i, h, styleTableHeader()));
+  for(let i=dHeaders.length; i<9; i++) setCell(ws, r, i, "", styleTableHeader());
+  rowHeights[r] = 28;
+  r++;
+
+  for(const d of byD){
+    setCell(ws, r, 0, d.nome, styleDataCellAccent("left"));
+    setCell(ws, r, 1, d.aplic, styleNum());
+    setCell(ws, r, 2, d.concl, styleNum());
+    setCell(ws, r, 3, d.and, styleNum());
+    setCell(ws, r, 4, d.pend, styleNum());
+    setCell(ws, r, 5, d.aplic>0?(d.concl/d.aplic):0, stylePct());
+    for(let i=6;i<9;i++) setCell(ws, r, i, "", styleDataCell());
+    rowHeights[r] = 20;
+    r++;
+  }
+  r++;
+
+  // Rodapé / nota
+  setCell(ws, r, 0, "Como usar: na aba \"Check-list\" altere os status de cada disciplina (Pendente → Em Andamento → Concluído). Use a coluna \"Observações\" para registrar impeditivos.", styleFooter());
+  for(let c=1;c<9;c++) setCell(ws, r, c, "", styleFooter());
+  merges.push({s:{r,c:0},e:{r,c:8}});
+  rowHeights[r] = 30;
+  r++;
+
+  // Range da planilha
+  ws['!ref'] = "A1:" + cell(r-1, 8);
+  ws['!merges'] = merges;
+  ws['!cols'] = [
+    {wch:29.7}, {wch:40}, {wch:13}, {wch:14},
+    {wch:14}, {wch:14}, {wch:14}, {wch:14}, {wch:18}
+  ];
+  ws['!rows'] = rowHeights.map(h=>({hpt:h}));
+
+  return ws;
+}
+
+function buildChecklistSheet(){
+  const ws = {};
+  let r = 0;
+  const merges = [];
+  const rowHeights = [];
+
+  // ===== Título mesclado A1:O1 =====
+  setCell(ws, r, 0, "CHECK-LIST DE MONTAGEM ELETROMECÂNICA — Caçador-Adami OCC3 (1010968)", styleTitle());
+  for(let c=1; c<14; c++) setCell(ws, r, c, "", styleTitle());
+  merges.push({s:{r,c:0},e:{r,c:13}});
+  rowHeights[r] = 28;
+  r++;
+  // Linha vazia
+  r++;
+
+  // ===== Headers (linha 3 no original) =====
+  const headers = [
+    "Etapa","Linha de Tubulação","Tipo","TAG","Descrição",
+    "Montagem Mecânica","Montagem Elétrica","Instrumentação e Automação",
+    "Teste via DCS","Teste de giro do motor","Lubrificação final",
+    "Liberado para Comissionamento","Observações / Impeditivos","Tem Impeditivo?"
+  ];
+  headers.forEach((h,i)=>setCell(ws, r, i, h, styleTableHeader()));
+  rowHeights[r] = 38;
+  r++;
+
+  // ===== Dados =====
+  for(const it of itens){
+    const lib = isLiberado(it);
+    const imp = hasImpeditivo(it);
+    const etapaStr = `ETAPA ${String(it[IDX.ETAPA]).padStart(2,'0')}`;
+
+    setCell(ws, r, 0,  etapaStr, styleDataCellAccent("center"));
+    setCell(ws, r, 1,  it[IDX.LINHA], styleDataCell("left"));
+    setCell(ws, r, 2,  it[IDX.TIPO], styleDataCell("center"));
+    setCell(ws, r, 3,  it[IDX.TAG], styleDataCell("left"));
+    setCell(ws, r, 4,  it[IDX.DESC], styleDataCell("left"));
+    // Disciplinas - status coloridos
+    setCell(ws, r, 5,  STATUS_DEC[it[IDX.MEC]],  styleByStatus(it[IDX.MEC]));
+    setCell(ws, r, 6,  STATUS_DEC[it[IDX.ELE]],  styleByStatus(it[IDX.ELE]));
+    setCell(ws, r, 7,  STATUS_DEC[it[IDX.INS]],  styleByStatus(it[IDX.INS]));
+    setCell(ws, r, 8,  STATUS_DEC[it[IDX.DCS]],  styleByStatus(it[IDX.DCS]));
+    setCell(ws, r, 9,  STATUS_DEC[it[IDX.GIRO]], styleByStatus(it[IDX.GIRO]));
+    setCell(ws, r, 10, STATUS_DEC[it[IDX.LUB]],  styleByStatus(it[IDX.LUB]));
+    // Liberado
+    setCell(ws, r, 11, lib?"SIM":"NÃO", lib?styleStatusOk():styleStatusNok());
+    // Observações
+    setCell(ws, r, 12, it[IDX.OBS] || "", styleDataCell("left"));
+    // Tem impeditivo?
+    setCell(ws, r, 13, imp?"SIM":"NÃO", imp?styleStatusNok():styleStatusNeutral());
+    rowHeights[r] = 20;
+    r++;
+  }
+
+  ws['!ref'] = "A1:" + cell(r-1, 13);
+  ws['!merges'] = merges;
+  ws['!cols'] = [
+    {wch:12}, {wch:24}, {wch:24}, {wch:18}, {wch:33},
+    {wch:18}, {wch:18}, {wch:22}, {wch:17}, {wch:18},
+    {wch:16}, {wch:18}, {wch:35}, {wch:14}
+  ];
+  ws['!rows'] = rowHeights.map(h=>({hpt:h}));
+  // Painel congelado (header fixo nos dados)
+  ws['!freeze'] = {xSplit:0, ySplit:3};
+
+  return ws;
+}
+
+document.getElementById("btnExport").addEventListener("click", ()=>{
+  try{
+    const wb = XLSX.utils.book_new();
+    const wsDash = buildDashboardSheet();
+    XLSX.utils.book_append_sheet(wb, wsDash, "Dashboard");
+    const wsCL = buildChecklistSheet();
+    // Freeze pane via Views
+    wsCL['!views'] = [{state:"frozen", ySplit:3, xSplit:0, topLeftCell:"A4", activePane:"bottomLeft"}];
+    XLSX.utils.book_append_sheet(wb, wsCL, "Check-list");
+
+    const fname = `Montagem eletromecânica_Cacador-Adami_OCC3_${new Date().toISOString().slice(0,10)}.xlsx`;
+    XLSX.writeFile(wb, fname, {cellStyles:true});
+    showToast("Excel exportado com formatação!");
+  }catch(err){
+    console.error(err);
+    showToast("Erro ao exportar: "+err.message);
+  }
+});
+
+// ============ IMPRIMIR ============
+document.getElementById("btnPrint").addEventListener("click", ()=>{
+  window.print();
+});
+
+// ============ RESET ============
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  if(!confirm("Deseja restaurar todos os dados ao estado original? Todas as alterações salvas serão perdidas.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  overrides = {};
+  itens = RAW_DATA.itens.map(r=>r.slice());
+  renderKPIs();
+  renderStages();
+  renderCharts();
+  applyFilters();
+  showToast("Dados restaurados ao estado original");
+});
+
+// ============ TOAST ============
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+// ============ TABS ============
+function switchTab(tabName){
+  document.querySelectorAll(".tab-btn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab===tabName);
+  });
+  document.querySelectorAll(".tab-panel").forEach(p=>{
+    p.classList.toggle("active", p.id==="panel-"+tabName);
+  });
+  // Redimensionar charts ao voltar para dashboard (Chart.js precisa ser notificado)
+  if(tabName==="dashboard"){
+    setTimeout(()=>{
+      [chartEtapas, chartDonut, chartTipos, chartDisc].forEach(c=>c && c.resize());
+    }, 50);
+  }
+  // Rolar para o topo
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll(".tab-btn").forEach(b=>{
+  b.addEventListener("click", ()=>switchTab(b.dataset.tab));
+});
+
+function updateBadge(){
+  const stats = calcStats();
+  const badge = document.getElementById("badgeChecklist");
+  if(badge) badge.textContent = stats.total.toLocaleString('pt-BR');
+}
+
+// ============ INIT ============
+function init(){
+  populateFilters();
+  renderKPIs();
+  renderStages();
+  renderCharts();
+  applyFilters();
+  updateBadge();
+  setTimeout(()=>document.getElementById("loader").classList.add("hide"), 250);
+}
+init();
+</script>
+</body>
+</html>
